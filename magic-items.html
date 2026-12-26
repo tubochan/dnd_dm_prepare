@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D&D 魔法アイテムカード A4印刷メーカー</title>
+  <style>
+    :root {
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-preview: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --sidebar-width: 530px;
+      --preview-scale: 0.75;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-app);
+      accent-color: var(--accent);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* 2ペイン構成 */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* 左ペイン */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: 380px;
+      max-width: 760px;
+      height: 100%;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .tool-nav {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    .tool-nav-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tool-nav-link:hover {
+      color: var(--text-main);
+    }
+
+    .tool-nav-link[aria-current="page"] {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .sidebar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-subtitle {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ボタン共通 */
+    button, .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 11.5px;
+    }
+
+    .btn-xs {
+      padding: 2px 5px;
+      font-size: 10.5px;
+      border-radius: 4px;
+    }
+
+    .btn-icon {
+      padding: 3px 6px;
+      min-width: 24px;
+      height: 24px;
+      font-size: 12px;
+    }
+
+    /* クイックアクションバー */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-actions button {
+      flex: 1;
+    }
+
+    /* 一括ドロップエリア */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      background: var(--bg-app);
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* テーブルメタ情報 */
+    .table-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .table-meta-tip {
+      color: var(--text-light);
+    }
+
+    /* カード一覧エディタ */
+    .card-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty-list-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 12px;
+      background: var(--bg-app);
+    }
+
+    .card-editor-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: #ffffff;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .card-editor-item:hover {
+      border-color: #94a3b8;
+    }
+
+    .card-editor-item.is-selected {
+      border-color: var(--accent);
+      background: #f8faff;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .card-item-left {
+      width: 64px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cell-drop {
+      width: 56px;
+      height: 56px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      background: #f8fafc;
+      overflow: hidden;
+      font-size: 9.5px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2px;
+      user-select: none;
+    }
+
+    .cell-drop:hover, .cell-drop.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cell-drop.has-image {
+      border-style: solid;
+      border-color: var(--border);
+      padding: 0;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+
+    .cell-drop img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cell-clear-img {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1;
+      display: none;
+    }
+
+    .cell-drop.has-image:hover .cell-clear-img,
+    .cell-drop.has-image:focus-within .cell-clear-img {
+      display: inline-flex;
+    }
+
+    .btn-apply-type {
+      width: 100%;
+      white-space: normal;
+      line-height: 1.15;
+      padding: 3px 4px;
+      font-size: 9.5px;
+    }
+
+    .card-item-right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .card-row-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-name {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .qty-control button {
+      border: none;
+      border-radius: 0;
+      padding: 2px 6px;
+      height: 24px;
+      min-width: 22px;
+      background: var(--bg-subtle);
+    }
+
+    .qty-control input {
+      width: 30px;
+      border: none;
+      text-align: center;
+      font-size: 12px;
+      padding: 2px 0;
+      -moz-appearance: textfield;
+    }
+
+    .qty-control input::-webkit-outer-spin-button,
+    .qty-control input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .ops-group {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .card-row-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .input-type {
+      width: 112px;
+      min-width: 80px;
+      flex: 1 1 100px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: inherit;
+    }
+
+    .select-compact {
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+    }
+
+    .charges-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .input-charges {
+      width: 44px;
+      padding: 3px 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      text-align: right;
+      font-family: inherit;
+    }
+
+    .input-effect {
+      width: 100%;
+      min-height: 46px;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: inherit;
+      line-height: 1.4;
+      resize: vertical;
+    }
+
+    /* オプション群 */
+    .option-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 26px;
+    }
+
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .option-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .radio-group {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* アクションエリア */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-grid .btn-print {
+      grid-column: span 2;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .action-grid .btn-clear-all {
+      grid-column: span 2;
+    }
+
+    /* リサイズハンドル */
+    .resizer {
+      width: 6px;
+      height: 100%;
+      background: #e2e8f0;
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background-color 0.15s;
+    }
+
+    .resizer:hover, .resizer.is-dragging {
+      background: var(--accent);
+    }
+
+    /* 右ペイン（プレビュー） */
+    .preview-pane {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: var(--bg-preview);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 10;
+    }
+
+    .preview-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .summary-badge {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .preview-controls select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    .sheets-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .empty-preview {
+      color: #e2e8f0;
+      text-align: center;
+      padding: 60px 24px;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      max-width: 460px;
+    }
+
+    /* A4シートラッパー＆シート本体 */
+    .a4-sheet-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .sheet-page-label {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 8mm;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      transform-origin: top left;
+      transform: scale(var(--preview-scale));
+      overflow: hidden;
+    }
+
+    .sheet-stage {
+      padding: 4.5mm 0;
+    }
+
+    .card-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 63mm);
+      gap: var(--card-gap, 0mm);
+      width: max-content;
+      margin: 0 auto;
+    }
+
+    /* MTGカード（63mm × 88mm） */
+    .mtg-card {
+      box-sizing: border-box;
+      width: 63mm;
+      height: 88mm;
+      background: #0d0d0d;
+      border-radius: 3mm;
+      padding: 2.5mm 2.5mm 3.2mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      cursor: pointer;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      user-select: none;
+    }
+
+    .mtg-card.is-cut-guide {
+      outline: 0.2mm dashed rgba(100, 116, 139, 0.65);
+      outline-offset: 0.3mm;
+    }
+
+    /* 密着（0mm）モード: 四隅を直角にして直線カット時の白い三角欠けをなくす */
+    .card-grid.is-seamless .mtg-card {
+      border-radius: 0;
+    }
+
+    /* 密着時の切り取り線: 隣接する黒枠の境目に極細の白線を入れてカット位置を明示 */
+    .card-grid.is-seamless .mtg-card.is-cut-guide {
+      outline: none;
+      box-shadow: inset 0 0 0 0.15mm rgba(255, 255, 255, 0.65);
+    }
+
+    /* 外周トンボ（スライドカッター等の直線カット目安） */
+    .crop-mark {
+      position: absolute;
+      background: #334155;
+      pointer-events: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .crop-mark-v {
+      width: 0.25mm;
+      height: 3.5mm;
+      transform: translateX(-50%);
+    }
+
+    .crop-mark-v.is-top {
+      top: -4.0mm;
+    }
+
+    .crop-mark-v.is-bottom {
+      bottom: -4.0mm;
+    }
+
+    .crop-mark-h {
+      height: 0.25mm;
+      width: 2.0mm;
+      transform: translateY(-50%);
+    }
+
+    .crop-mark-h.is-left {
+      left: -2.3mm;
+    }
+
+    .crop-mark-h.is-right {
+      right: -2.3mm;
+    }
+
+    /* フレームカラーテーマ */
+    .mtg-card[data-frame="artifact"] {
+      --frame-bg: linear-gradient(135deg, #c2c8cf 0%, #dde2e7 32%, #a8b0b8 68%, #cfd5dc 100%);
+      --bar-bg: linear-gradient(180deg, #eff2f5 0%, #d8dde3 100%);
+      --textbox-bg: linear-gradient(180deg, #f3f5f7 0%, #e5e8ec 100%);
+      --frame-border: #1e293b;
+    }
+
+    .mtg-card[data-frame="white"] {
+      --frame-bg: linear-gradient(135deg, #f6f2e2 0%, #fbf8ee 40%, #e5dec3 100%);
+      --bar-bg: linear-gradient(180deg, #fffdf7 0%, #f1ead4 100%);
+      --textbox-bg: linear-gradient(180deg, #fffef9 0%, #f5efe0 100%);
+      --frame-border: #5c5340;
+    }
+
+    .mtg-card[data-frame="blue"] {
+      --frame-bg: linear-gradient(135deg, #6ba3cb 0%, #a3cbe7 40%, #4d83ab 100%);
+      --bar-bg: linear-gradient(180deg, #e2f0fa 0%, #c4def2 100%);
+      --textbox-bg: linear-gradient(180deg, #eff7fc 0%, #dcebf7 100%);
+      --frame-border: #173a58;
+    }
+
+    .mtg-card[data-frame="black"] {
+      --frame-bg: linear-gradient(135deg, #575359 0%, #7d7880 40%, #3d3a3f 100%);
+      --bar-bg: linear-gradient(180deg, #dedbe0 0%, #c4bfc7 100%);
+      --textbox-bg: linear-gradient(180deg, #eceaec 0%, #dcd8df 100%);
+      --frame-border: #18161a;
+    }
+
+    .mtg-card[data-frame="red"] {
+      --frame-bg: linear-gradient(135deg, #cf6c57 0%, #e59380 40%, #b54c38 100%);
+      --bar-bg: linear-gradient(180deg, #fbe8e3 0%, #f2cdc4 100%);
+      --textbox-bg: linear-gradient(180deg, #fdf3f0 0%, #f7e1dc 100%);
+      --frame-border: #591c12;
+    }
+
+    .mtg-card[data-frame="green"] {
+      --frame-bg: linear-gradient(135deg, #62986b 0%, #92bf99 40%, #46784e 100%);
+      --bar-bg: linear-gradient(180deg, #e5f3e7 0%, #c9e3cd 100%);
+      --textbox-bg: linear-gradient(180deg, #f1f8f2 0%, #dfeee1 100%);
+      --frame-border: #1a3d20;
+    }
+
+    .mtg-card[data-frame="gold"] {
+      --frame-bg: linear-gradient(135deg, #cfb063 0%, #ebd18d 40%, #af8a3a 100%);
+      --bar-bg: linear-gradient(180deg, #fcf5e1 0%, #f0e1b9 100%);
+      --textbox-bg: linear-gradient(180deg, #fdf9ee 0%, #f5ebd1 100%);
+      --frame-border: #4d3910;
+    }
+
+    .mtg-frame {
+      flex: 1;
+      min-height: 0;
+      background: var(--frame-bg);
+      border: 0.35mm solid #111827;
+      border-radius: 1.5mm;
+      padding: 1.3mm;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7mm;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-title-bar {
+      height: 5.6mm;
+      flex: 0 0 5.6mm;
+      background: var(--bar-bg);
+      border: 0.35mm solid var(--frame-border);
+      border-radius: 1.3mm / 50%;
+      padding: 0 1.8mm;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: inset 0 0.25mm 0.4mm rgba(255, 255, 255, 0.75);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-title-text {
+      width: 100%;
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mtg-art-box {
+      height: 39.5mm;
+      flex: 0 0 39.5mm;
+      background: #ffffff;
+      border: 0.35mm solid var(--frame-border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mtg-art-img.is-cover {
+      object-fit: cover;
+    }
+
+    .mtg-art-placeholder {
+      width: calc(100% - 4mm);
+      height: calc(100% - 4mm);
+      border: 0.35mm dashed #94a3b8;
+      border-radius: 1mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2mm;
+      color: #64748b;
+      gap: 1mm;
+    }
+
+    .mtg-art-placeholder-name {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    .mtg-art-placeholder-hint {
+      font-size: 6.5pt;
+    }
+
+    .mtg-type-bar {
+      height: 5.3mm;
+      flex: 0 0 5.3mm;
+      background: var(--bar-bg);
+      border: 0.35mm solid var(--frame-border);
+      border-radius: 1.3mm / 50%;
+      padding: 0 1.4mm 0 1.8mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2mm;
+      overflow: hidden;
+      box-shadow: inset 0 0.25mm 0.4mm rgba(255, 255, 255, 0.75);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-type-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mtg-rarity-gem {
+      width: 3.1mm;
+      height: 3.1mm;
+      flex: 0 0 3.1mm;
+      border: 0.3mm solid #0f172a;
+      border-radius: 0.4mm;
+      box-shadow: inset 0 0.2mm 0.3mm rgba(255, 255, 255, 0.55);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-rarity-gem[data-rarity="common"] {
+      background: linear-gradient(135deg, #4b5563 0%, #111827 100%);
+    }
+
+    .mtg-rarity-gem[data-rarity="uncommon"] {
+      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 55%, #475569 100%);
+    }
+
+    .mtg-rarity-gem[data-rarity="rare"] {
+      background: linear-gradient(135deg, #fef08a 0%, #eab308 55%, #a16207 100%);
+    }
+
+    .mtg-rarity-gem[data-rarity="very_rare"] {
+      background: linear-gradient(135deg, #fed7aa 0%, #f97316 55%, #b91c1c 100%);
+    }
+
+    .mtg-rarity-gem[data-rarity="legendary"] {
+      background: linear-gradient(135deg, #e9d5ff 0%, #a855f7 55%, #6b21a8 100%);
+    }
+
+    .mtg-rarity-gem[data-rarity="artifact"] {
+      background: linear-gradient(135deg, #fecaca 0%, #dc2626 55%, #7f1d1d 100%);
+      border-color: #eab308;
+    }
+
+    .mtg-text-box {
+      flex: 1 1 0;
+      min-height: 0;
+      background: var(--textbox-bg);
+      border: 0.35mm solid var(--frame-border);
+      padding: 1.4mm 1.7mm;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .mtg-text-content {
+      width: 100%;
+      font-size: 7.6pt;
+      line-height: 1.32;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .mtg-footer {
+      position: absolute;
+      left: 3mm;
+      right: 3mm;
+      bottom: 0.65mm;
+      height: 2.2mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 5.2pt;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* ネイティブダイアログ */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      max-width: 720px;
+      width: calc(100vw - 32px);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+      color: var(--text-main);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dialog-body {
+      padding: 16px 18px;
+      max-height: 70vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialog-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-app);
+    }
+
+    .sheet-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .import-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      flex-wrap: wrap;
+    }
+
+    .ai-prompt-bar-text {
+      line-height: 1.35;
+    }
+
+    .parse-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      border: 1px solid var(--border-light);
+    }
+
+    .parse-preview-table th, .parse-preview-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .parse-preview-table th {
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 印刷用スタイル */
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      .app-shell {
+        display: block !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+      }
+
+      .sidebar,
+      .resizer,
+      .preview-header,
+      .sheet-page-label,
+      .toast,
+      dialog {
+        display: none !important;
+      }
+
+      .preview-pane,
+      .preview-scroll,
+      .sheets-container {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+
+      .a4-sheet-wrapper {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+      }
+
+      .a4-sheet-wrapper:not(:last-child) {
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .a4-sheet {
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style">@page { size: A4 portrait; margin: 8mm; }</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左ペイン：コントロール＆魔法アイテム一覧 -->
+    <aside class="sidebar" id="sidebar">
+      <header class="sidebar-header">
+        <nav class="tool-nav" aria-label="ツール切り替え">
+          <a href="./index.html" class="tool-nav-link">ペーパーミニ</a>
+          <a href="./magic-items.html" class="tool-nav-link" aria-current="page">魔法アイテムカード</a>
+        </nav>
+        <h1 class="sidebar-title">D&amp;D 魔法アイテムカード A4印刷メーカー</h1>
+        <p class="sidebar-subtitle">MTG準拠 63×88mm・A4 3×3（9枚）・日本語編集＆AI一括取込対応</p>
+      </header>
+
+      <!-- 一括操作＆画像ドロップ -->
+      <section class="sidebar-section">
+        <div class="quick-actions">
+          <button type="button" id="btn-open-sheet-modal" class="btn-primary">シート読込 (NotebookLM / Excel)</button>
+          <button type="button" id="btn-add-row">＋ カードを追加</button>
+        </div>
+
+        <div class="dropzone" id="bulk-dropzone" tabindex="0" role="button" aria-label="画像を一括ドロップまたは選択">
+          <div class="dropzone-main">画像を一括ドラッグ＆ドロップ / クリックして選択</div>
+          <div class="dropzone-sub">PNG / JPEG / WebP対応。同名カードや同種別（例：呪文の巻物.png）へ自動紐づけします</div>
+          <input type="file" id="bulk-file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        </div>
+      </section>
+
+      <!-- 魔法アイテム一覧 -->
+      <section class="sidebar-section">
+        <div class="section-title">
+          <span>魔法アイテム一覧</span>
+        </div>
+        <div class="table-meta">
+          <span id="table-stats">登録: 0種 / 合計: 0枚 / 画像設定済: 0/0件</span>
+          <span class="table-meta-tip">カードを選択して Ctrl+V で画像貼付可</span>
+        </div>
+
+        <div class="card-editor-list" id="card-editor-list"></div>
+      </section>
+
+      <!-- 全体印刷・表示オプション -->
+      <section class="sidebar-section">
+        <h2 class="section-title">印刷・表示オプション</h2>
+        <div class="option-grid">
+          <div class="option-row">
+            <label for="opt-default-frame" style="font-size: 12px; font-weight: 500;">標準の枠色</label>
+            <select id="opt-default-frame" class="select-compact">
+              <option value="artifact">銀灰（アーティファクト風）</option>
+              <option value="white">白（神聖・治療）</option>
+              <option value="blue">青（秘術・巻物）</option>
+              <option value="black">黒（死霊・呪い）</option>
+              <option value="red">赤（火炎・武器）</option>
+              <option value="green">緑（自然・薬草）</option>
+              <option value="gold">金（レジェンダリー）</option>
+            </select>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">画像の収め方</span>
+            <div class="radio-group">
+              <label class="option-label">
+                <input type="radio" name="image-fit" value="contain" checked>
+                <span>全体を表示</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="image-fit" value="cover">
+                <span>枠いっぱいに切抜</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">カード間隔</span>
+            <div class="radio-group">
+              <label class="option-label">
+                <input type="radio" name="card-gap" value="0" checked>
+                <span>0mm（密着・一発カット）</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="card-gap" value="2">
+                <span>2mm（余白あり）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-cut-guide" checked>
+              <span>切り取り線・外周トンボを表示</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-show-footer" checked>
+              <span>下部カード番号 (1/7等) を表示</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- アクションボタン -->
+      <section class="sidebar-section">
+        <div class="action-grid">
+          <button type="button" id="btn-print" class="btn-primary btn-print">A4印刷 / PDF保存</button>
+          <button type="button" id="btn-export-json">プリセット保存 (JSON)</button>
+          <button type="button" id="btn-import-json">プリセット読込 (JSON)</button>
+          <button type="button" id="btn-clear-all" class="btn-danger btn-clear-all">全クリア</button>
+        </div>
+        <input type="file" id="json-file-input" accept="application/json,.json" hidden>
+      </section>
+    </aside>
+
+    <!-- ペイン境界リサイズハンドル -->
+    <div class="resizer" id="resizer" aria-hidden="true"></div>
+
+    <!-- 右ペイン：A4リアルタイムプレビュー -->
+    <main class="preview-pane">
+      <div class="preview-header">
+        <div class="preview-summary">
+          <span class="summary-badge" id="summary-total">合計枚数：0枚</span>
+          <span class="summary-badge" id="summary-pages">必要A4用紙：0枚</span>
+          <span class="summary-badge">用紙：A4縦 (63×88mm / 3×3)</span>
+          <span class="summary-badge" id="summary-missing" hidden>画像未設定：0件</span>
+        </div>
+        <div class="preview-controls">
+          <label for="preview-zoom">表示倍率:</label>
+          <select id="preview-zoom">
+            <option value="auto" selected>自動フィット</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="sheets-container" id="sheets-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 種別入力補完 -->
+  <datalist id="item-type-suggestions">
+    <option value="武器">
+    <option value="防具">
+    <option value="ポーション">
+    <option value="呪文の巻物">
+    <option value="ワンド">
+    <option value="ロッド">
+    <option value="スタッフ">
+    <option value="指輪">
+    <option value="ネックレス">
+    <option value="医薬品">
+    <option value="その他の魔法のアイテム">
+  </datalist>
+
+  <!-- スプレッドシート / CSV 読込ダイアログ -->
+  <dialog id="sheet-import-dialog" closedby="any" aria-labelledby="sheet-dialog-title">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="sheet-dialog-title">NotebookLM / Excel から魔法アイテム読込</h1>
+      <button type="button" id="btn-close-sheet-dialog" class="btn-sm">閉じる</button>
+    </div>
+    <div class="dialog-body">
+      <div class="ai-prompt-bar">
+        <div class="ai-prompt-bar-text">
+          <strong>AIでシナリオから一括抽出:</strong> NotebookLM や Gemini に下のプロンプトを渡すとそのまま貼れるCSVが作れます
+        </div>
+        <button type="button" id="btn-copy-ai-prompt" class="btn-primary btn-sm">NotebookLM / Gemini用プロンプトをコピー</button>
+      </div>
+
+      <div class="import-toolbar">
+        <div class="option-inline">
+          <button type="button" id="btn-select-csv" class="btn-sm">CSV / TSV ファイルを選択</button>
+          <button type="button" id="btn-download-template" class="btn-sm">テンプレートCSVをダウンロード</button>
+          <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+        </div>
+        <div class="radio-group" style="font-size: 12px;">
+          <label class="option-label">
+            <input type="radio" name="import-mode" value="append" checked>
+            <span>末尾に追加</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="import-mode" value="replace">
+            <span>既存リストを入れ替え</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="sheet-paste-input" style="display:block; font-weight:600; font-size:12px; margin-bottom:4px;">
+          NotebookLMの出力CSV、またはスプレッドシートのセル範囲を貼り付け:
+        </label>
+        <textarea id="sheet-paste-input" class="sheet-textarea" autofocus placeholder="例:&#10;名前,種別,レアリティ,要同調,チャージ,効果,枚数&#10;呪文の巻物：クラウドキル,呪文の巻物,レア,不要,0,&quot;クラウドキル呪文を1アクションで発動できる（呪文セーヴ難易度17）。&quot;,1&#10;ワンド・オヴ・マジック・ミサイルズ,ワンド,アンコモン,不要,7,&quot;7チャージ(1d6+1回復)\n(A):1チャージ使用してレベル1のマジック・ミサイル呪文を発動、追加1チャージごとにレベル1上昇&quot;,1"></textarea>
+      </div>
+
+      <div>
+        <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="parse-preview-status">
+          解析プレビュー: 0件
+        </div>
+        <table class="parse-preview-table" id="parse-preview-table" hidden>
+          <thead>
+            <tr>
+              <th>名前</th>
+              <th>種別</th>
+              <th>レアリティ</th>
+              <th>要同調</th>
+              <th>チャージ</th>
+              <th>枚数</th>
+            </tr>
+          </thead>
+          <tbody id="parse-preview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" id="btn-cancel-sheet">キャンセル</button>
+      <button type="button" id="btn-confirm-sheet" class="btn-primary" disabled>取り込む</button>
+    </div>
+  </dialog>
+
+  <!-- 全クリア確認ダイアログ -->
+  <dialog id="clear-confirm-dialog" aria-labelledby="clear-dialog-title">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="clear-dialog-title">カードをすべてクリアしますか？</h1>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">
+        登録されているすべての魔法アイテムカードと画像データが削除されます。この操作は元に戻せません。
+      </p>
+    </div>
+    <form method="dialog" class="dialog-footer">
+      <button type="submit" value="cancel" autofocus>キャンセル</button>
+      <button type="submit" value="confirm" class="btn-danger-solid">すべてクリア</button>
+    </form>
+  </dialog>
+
+  <!-- 行単位の画像選択用隠しインプット -->
+  <input type="file" id="row-file-input" accept="image/png,image/jpeg,image/webp" hidden>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /** @const {number} 1インチあたりのミリメートル数 */
+      const MM_PER_INCH = 25.4;
+
+      /** @const {number} 1ページあたりの最大カード枚数 (3×3) */
+      const CARDS_PER_PAGE = 9;
+
+      /** @const {Record<string, string>} レアリティ表示名 */
+      const RARITY_LABELS = {
+        common: 'コモン',
+        uncommon: 'アンコモン',
+        rare: 'レア',
+        very_rare: 'ベリーレア',
+        legendary: 'レジェンダリー',
+        artifact: 'アーティファクト'
+      };
+
+      /** @const {Record<string, string>} 枠色表示名 */
+      const FRAME_LABELS = {
+        default: '標準設定',
+        artifact: '銀灰',
+        white: '白',
+        blue: '青',
+        black: '黒',
+        red: '赤',
+        green: '緑',
+        gold: '金'
+      };
+
+      /** @const {string} NotebookLM / Gemini 用の魔法アイテム抽出プロンプト */
+      const AI_EXTRACTION_PROMPT = [
+        'アップロードされたTRPGシナリオ（D&D 5e）を参照し、魔法アイテムカード印刷ツールに取り込むための魔法アイテムリストを作成してください。',
+        '',
+        '【対象範囲】',
+        '（例：第1章すべて / 「◯◯の遺跡」の宝物のみ / 全編）',
+        '',
+        '【出力ルール】',
+        '1. 必ずコードブロック（```csv）内に、以下の7列のCSV形式（カンマ区切り）のみで出力してください。',
+        '   ヘッダー行：`名前,種別,レアリティ,要同調,チャージ,効果,枚数`',
+        '2. 各列のルール：',
+        '   - `名前`：日本語のアイテム名（例：`呪文の巻物：クラウドキル`、`＋２グレートアックス`、`ワンド・オヴ・マジック・ミサイルズ`）。カンマ（`,`）は使わないでください。',
+        '   - `種別`：`武器` / `防具` / `ポーション` / `呪文の巻物` / `ワンド` / `ロッド` / `スタッフ` / `指輪` / `ネックレス` / `医薬品` / `その他の魔法のアイテム` のいずれか。',
+        '   - `レアリティ`：`コモン` / `アンコモン` / `レア` / `ベリーレア` / `レジェンダリー` / `アーティファクト` のいずれか。',
+        '   - `要同調`：同調が必要なら `要`、不要なら `不要`。',
+        '   - `チャージ`：チャージ制・回数制なら最大数（半角整数 `1`〜`20`）、それ以外は `0`。',
+        '   - `効果`：必ずダブルクォーテーション（`"`）で囲み、MTG風カードに収まるよう簡潔に要点をまとめてください。カード内で改行したい箇所には `\\n` を使ってください（例：`"7チャージ(1d6+1回復)\\n(A):1チャージ使用してレベル1のマジック・ミサイルを発動、追加1チャージごとにレベル1上昇"`）。`(A):` 等のアクション種別やセーヴ難易度・ダイス表記を残してください。',
+        '   - `枚数`：シナリオ内で手に入る個数（半角整数 `1`〜`30`）。',
+        '3. コードブロックの外に、補足として「各アイテムの入手場所・章」を簡潔な箇条書きで添えてください。'
+      ].join('\n');
+
+      /**
+       * アプリケーション全体の状態
+       * @type {{
+       *   items: Array<{
+       *     id: string,
+       *     name: string,
+       *     itemType: string,
+       *     rarity: 'common'|'uncommon'|'rare'|'very_rare'|'legendary'|'artifact',
+       *     attunement: boolean,
+       *     charges: number,
+       *     effectText: string,
+       *     quantity: number,
+       *     frameTheme: 'default'|'artifact'|'white'|'blue'|'black'|'red'|'green'|'gold',
+       *     imageDataUrl: string|null
+       *   }>,
+       *   selectedRowId: string|null,
+       *   options: {
+       *     defaultFrame: 'artifact'|'white'|'blue'|'black'|'red'|'green'|'gold',
+       *     imageFit: 'contain'|'cover',
+       *     cardGapMm: number,
+       *     cutGuide: boolean,
+       *     showFooter: boolean,
+       *     zoom: string
+       *   }
+       * }}
+       */
+      const state = {
+        items: [],
+        selectedRowId: null,
+        options: {
+          defaultFrame: 'artifact',
+          imageFit: 'contain',
+          cardGapMm: 0,
+          cutGuide: true,
+          showFooter: true,
+          zoom: 'auto'
+        }
+      };
+
+      let pendingRowImageTargetId = null;
+      let parsedSheetRows = [];
+      let toastTimer = null;
+
+      // DOM参照
+      const els = {
+        sidebar: document.getElementById('sidebar'),
+        resizer: document.getElementById('resizer'),
+        btnOpenSheetModal: document.getElementById('btn-open-sheet-modal'),
+        btnAddRow: document.getElementById('btn-add-row'),
+        bulkDropzone: document.getElementById('bulk-dropzone'),
+        bulkFileInput: document.getElementById('bulk-file-input'),
+        rowFileInput: document.getElementById('row-file-input'),
+        tableStats: document.getElementById('table-stats'),
+        cardEditorList: document.getElementById('card-editor-list'),
+        optDefaultFrame: document.getElementById('opt-default-frame'),
+        optCutGuide: document.getElementById('opt-cut-guide'),
+        optShowFooter: document.getElementById('opt-show-footer'),
+        btnPrint: document.getElementById('btn-print'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        btnImportJson: document.getElementById('btn-import-json'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        jsonFileInput: document.getElementById('json-file-input'),
+        summaryTotal: document.getElementById('summary-total'),
+        summaryPages: document.getElementById('summary-pages'),
+        summaryMissing: document.getElementById('summary-missing'),
+        previewZoom: document.getElementById('preview-zoom'),
+        previewScroll: document.getElementById('preview-scroll'),
+        sheetsContainer: document.getElementById('sheets-container'),
+        sheetDialog: document.getElementById('sheet-import-dialog'),
+        btnCloseSheetDialog: document.getElementById('btn-close-sheet-dialog'),
+        btnCopyAiPrompt: document.getElementById('btn-copy-ai-prompt'),
+        btnCancelSheet: document.getElementById('btn-cancel-sheet'),
+        btnConfirmSheet: document.getElementById('btn-confirm-sheet'),
+        btnSelectCsv: document.getElementById('btn-select-csv'),
+        btnDownloadTemplate: document.getElementById('btn-download-template'),
+        csvFileInput: document.getElementById('csv-file-input'),
+        sheetPasteInput: document.getElementById('sheet-paste-input'),
+        parsePreviewStatus: document.getElementById('parse-preview-status'),
+        parsePreviewTable: document.getElementById('parse-preview-table'),
+        parsePreviewTbody: document.getElementById('parse-preview-tbody'),
+        clearDialog: document.getElementById('clear-confirm-dialog'),
+        toast: document.getElementById('toast')
+      };
+
+      /**
+       * 一意のカードIDを生成する
+       * @returns {string}
+       */
+      function createId() {
+        return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      /**
+       * 画面右下にトースト通知を表示する
+       * @param {string} message
+       */
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      /**
+       * 新規魔法アイテムカードオブジェクトを生成する
+       * @param {Partial<typeof state.items[0]>} overrides
+       */
+      function createMagicItem(overrides = {}) {
+        return {
+          id: createId(),
+          name: '新規魔法アイテム',
+          itemType: 'その他の魔法のアイテム',
+          rarity: 'uncommon',
+          attunement: false,
+          charges: 0,
+          effectText: '',
+          quantity: 1,
+          frameTheme: 'default',
+          imageDataUrl: null,
+          ...overrides
+        };
+      }
+
+      /**
+       * FileオブジェクトをDataURLとして読み込む
+       * @param {File|Blob} file
+       * @returns {Promise<string>}
+       */
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+       * ファイル名から拡張子を除去して整形する
+       * @param {string} filename
+       * @returns {string}
+       */
+      function stripExtension(filename) {
+        return filename.replace(/\.[^/.]+$/, '').trim() || '名称未設定';
+      }
+
+      /**
+       * 画像ファイル群を一括処理し、同名カードまたは同種別カードへ自動紐づけする
+       * @param {FileList|File[]} fileList
+       */
+      async function handleBulkImages(fileList) {
+        const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+        if (files.length === 0) {
+          showToast('PNG / JPEG / WebP 形式の画像を選択してください');
+          return;
+        }
+
+        let matchedCount = 0;
+        let typeMatchedCount = 0;
+        let addedCount = 0;
+
+        for (const file of files) {
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            const baseName = stripExtension(file.name);
+            const targetKey = baseName.toLowerCase();
+
+            // 1. 同名かつ画像未設定のカードを探す
+            const nameMatch = state.items.find(
+              (item) => !item.imageDataUrl && item.name.trim().toLowerCase() === targetKey
+            );
+
+            if (nameMatch) {
+              nameMatch.imageDataUrl = dataUrl;
+              matchedCount++;
+              continue;
+            }
+
+            // 2. 種別名が一致し画像未設定のカードすべてに紐づける（例: 呪文の巻物.png）
+            const typeMatches = state.items.filter(
+              (item) => !item.imageDataUrl && item.itemType.trim().toLowerCase() === targetKey
+            );
+
+            if (typeMatches.length > 0) {
+              for (const row of typeMatches) {
+                row.imageDataUrl = dataUrl;
+              }
+              typeMatchedCount += typeMatches.length;
+              continue;
+            }
+
+            // 3. 一致しない場合は新規追加
+            state.items.push(createMagicItem({
+              name: baseName,
+              imageDataUrl: dataUrl
+            }));
+            addedCount++;
+          } catch {
+            showToast(`${file.name} の読み込みに失敗しました`);
+          }
+        }
+
+        renderAll();
+        const parts = [];
+        if (matchedCount > 0) parts.push(`同名 ${matchedCount}件に紐づけ`);
+        if (typeMatchedCount > 0) parts.push(`同種別 ${typeMatchedCount}件に適用`);
+        if (addedCount > 0) parts.push(`${addedCount}件を新規追加`);
+        showToast(parts.join('、') || '画像を読み込みました');
+      }
+
+      /**
+       * 特定のカードへ画像を設定する
+       * @param {string} rowId
+       * @param {File|Blob} file
+       */
+      async function setRowImage(rowId, file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('画像ファイル（PNG / JPEG / WebP）を指定してください');
+          return;
+        }
+        const item = state.items.find((i) => i.id === rowId);
+        if (!item) return;
+
+        try {
+          item.imageDataUrl = await readFileAsDataUrl(file);
+          renderAll();
+          showToast(`「${item.name}」に画像を設定しました`);
+        } catch {
+          showToast('画像の読み込みに失敗しました');
+        }
+      }
+
+      /**
+       * 一覧上部の統計表示を更新する
+       */
+      function updateTableMeta() {
+        const typesCount = state.items.length;
+        const totalCards = state.items.reduce((sum, i) => sum + i.quantity, 0);
+        const withImg = state.items.filter((i) => Boolean(i.imageDataUrl)).length;
+        els.tableStats.textContent = `登録: ${typesCount}種 / 合計: ${totalCards}枚 / 画像設定済: ${withImg}/${typesCount}件`;
+      }
+
+      /**
+       * 左ペインのカード一覧を描画する
+       */
+      function renderCardList() {
+        const listEl = els.cardEditorList;
+        listEl.innerHTML = '';
+        updateTableMeta();
+
+        if (state.items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-list-box';
+          empty.textContent = 'カードがありません。「シート読込」「＋ カードを追加」または画像ドロップで追加してください。';
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (const item of state.items) {
+          const cardRow = document.createElement('div');
+          cardRow.className = 'card-editor-item' + (state.selectedRowId === item.id ? ' is-selected' : '');
+          cardRow.dataset.id = item.id;
+
+          cardRow.addEventListener('click', () => {
+            if (state.selectedRowId !== item.id) {
+              state.selectedRowId = item.id;
+              for (const el of listEl.querySelectorAll('.card-editor-item')) {
+                el.classList.toggle('is-selected', el.dataset.id === item.id);
+              }
+            }
+          });
+
+          // 左列：画像ドロップ＆同種別適用
+          const leftCol = document.createElement('div');
+          leftCol.className = 'card-item-left';
+
+          const dropBox = document.createElement('div');
+          dropBox.className = 'cell-drop' + (item.imageDataUrl ? ' has-image' : '');
+          dropBox.title = 'クリックで画像選択 / ドラッグ＆ドロップ対応';
+
+          if (item.imageDataUrl) {
+            const img = document.createElement('img');
+            img.src = item.imageDataUrl;
+            img.alt = item.name;
+            dropBox.appendChild(img);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'cell-clear-img';
+            clearBtn.textContent = '×';
+            clearBtn.title = '画像をクリア';
+            clearBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              item.imageDataUrl = null;
+              renderAll();
+            });
+            dropBox.appendChild(clearBtn);
+          } else {
+            dropBox.innerHTML = '<span>画像<br>ﾄﾞﾛｯﾌﾟ</span>';
+          }
+
+          dropBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedRowId = item.id;
+            pendingRowImageTargetId = item.id;
+            els.rowFileInput.value = '';
+            els.rowFileInput.click();
+          });
+
+          dropBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.add('is-dragover');
+          });
+          dropBox.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.remove('is-dragover');
+          });
+          dropBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.remove('is-dragover');
+            const file = e.dataTransfer?.files?.[0];
+            if (file) setRowImage(item.id, file);
+          });
+
+          leftCol.appendChild(dropBox);
+
+          // 同じ種別で画像未設定のカードがある場合のみ「同種別へ適用」を表示
+          const typeNorm = item.itemType.trim().toLowerCase();
+          const hasUnsetSameType = Boolean(item.imageDataUrl && typeNorm) && state.items.some(
+            (other) => other.id !== item.id && !other.imageDataUrl && other.itemType.trim().toLowerCase() === typeNorm
+          );
+          if (hasUnsetSameType) {
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'btn-xs btn-apply-type';
+            applyBtn.textContent = '同種別へ適用';
+            applyBtn.title = `同じ種別（${item.itemType}）の画像未設定カードに同じ画像を設定します`;
+            applyBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              let count = 0;
+              for (const other of state.items) {
+                if (other.id !== item.id && !other.imageDataUrl && other.itemType.trim().toLowerCase() === typeNorm) {
+                  other.imageDataUrl = item.imageDataUrl;
+                  count++;
+                }
+              }
+              renderAll();
+              showToast(`「${item.itemType}」の未設定カード ${count}件に画像を適用しました`);
+            });
+            leftCol.appendChild(applyBtn);
+          }
+
+          // 右列：各種入力フィールド
+          const rightCol = document.createElement('div');
+          rightCol.className = 'card-item-right';
+
+          // 1段目：名前＋枚数＋操作
+          const topRow = document.createElement('div');
+          topRow.className = 'card-row-top';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'input-name';
+          nameInput.value = item.name;
+          nameInput.placeholder = 'アイテム名';
+          nameInput.setAttribute('aria-label', 'アイテム名');
+          nameInput.addEventListener('input', () => {
+            item.name = nameInput.value;
+            renderPreview();
+          });
+
+          const qtyWrap = document.createElement('div');
+          qtyWrap.className = 'qty-control';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.textContent = '−';
+          btnMinus.setAttribute('aria-label', '枚数を減らす');
+
+          const qtyInput = document.createElement('input');
+          qtyInput.type = 'number';
+          qtyInput.min = '1';
+          qtyInput.max = '30';
+          qtyInput.value = String(item.quantity);
+          qtyInput.setAttribute('aria-label', '印刷枚数');
+
+          const btnPlus = document.createElement('button');
+          btnPlus.type = 'button';
+          btnPlus.textContent = '＋';
+          btnPlus.setAttribute('aria-label', '枚数を増やす');
+
+          const updateQty = (nextVal) => {
+            const clamped = Math.max(1, Math.min(30, Math.round(nextVal) || 1));
+            item.quantity = clamped;
+            qtyInput.value = String(clamped);
+            updateTableMeta();
+            renderPreview();
+          };
+
+          btnMinus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateQty(item.quantity - 1);
+          });
+          btnPlus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateQty(item.quantity + 1);
+          });
+          qtyInput.addEventListener('change', () => updateQty(parseInt(qtyInput.value, 10)));
+
+          qtyWrap.appendChild(btnMinus);
+          qtyWrap.appendChild(qtyInput);
+          qtyWrap.appendChild(btnPlus);
+
+          const opsGroup = document.createElement('div');
+          opsGroup.className = 'ops-group';
+
+          const btnDup = document.createElement('button');
+          btnDup.type = 'button';
+          btnDup.className = 'btn-icon';
+          btnDup.textContent = '複';
+          btnDup.title = 'カードを複製';
+          btnDup.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = state.items.findIndex((i) => i.id === item.id);
+            const copy = { ...item, id: createId() };
+            state.items.splice(idx + 1, 0, copy);
+            state.selectedRowId = copy.id;
+            renderAll();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-icon btn-danger';
+          btnDel.textContent = '×';
+          btnDel.title = 'カードを削除';
+          btnDel.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.items = state.items.filter((i) => i.id !== item.id);
+            if (state.selectedRowId === item.id) state.selectedRowId = null;
+            renderAll();
+          });
+
+          opsGroup.appendChild(btnDup);
+          opsGroup.appendChild(btnDel);
+
+          topRow.appendChild(nameInput);
+          topRow.appendChild(qtyWrap);
+          topRow.appendChild(opsGroup);
+
+          // 2段目：種別・レアリティ・要同調・チャージ・枠色
+          const metaRow = document.createElement('div');
+          metaRow.className = 'card-row-meta';
+
+          const typeInput = document.createElement('input');
+          typeInput.type = 'text';
+          typeInput.className = 'input-type';
+          typeInput.setAttribute('list', 'item-type-suggestions');
+          typeInput.value = item.itemType;
+          typeInput.placeholder = '種別 (例: 呪文の巻物)';
+          typeInput.setAttribute('aria-label', 'アイテム種別');
+          typeInput.addEventListener('input', () => {
+            item.itemType = typeInput.value;
+            renderPreview();
+          });
+
+          const raritySelect = document.createElement('select');
+          raritySelect.className = 'select-compact';
+          raritySelect.setAttribute('aria-label', 'レアリティ');
+          for (const [val, label] of Object.entries(RARITY_LABELS)) {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            if (item.rarity === val) opt.selected = true;
+            raritySelect.appendChild(opt);
+          }
+          raritySelect.addEventListener('change', () => {
+            item.rarity = raritySelect.value;
+            renderPreview();
+          });
+
+          const attuneLabel = document.createElement('label');
+          attuneLabel.className = 'inline-check';
+          const attuneCheck = document.createElement('input');
+          attuneCheck.type = 'checkbox';
+          attuneCheck.checked = item.attunement;
+          attuneCheck.addEventListener('change', () => {
+            item.attunement = attuneCheck.checked;
+            renderPreview();
+          });
+          const attuneSpan = document.createElement('span');
+          attuneSpan.textContent = '要同調';
+          attuneLabel.appendChild(attuneCheck);
+          attuneLabel.appendChild(attuneSpan);
+
+          const chargesWrap = document.createElement('label');
+          chargesWrap.className = 'charges-wrap';
+          chargesWrap.title = '0より大きい数を指定すると、効果欄末尾に「チャージ：□□…」を自動表示します';
+          const chargesTxt = document.createElement('span');
+          chargesTxt.textContent = 'ﾁｬｰｼﾞ';
+          const chargesInput = document.createElement('input');
+          chargesInput.type = 'number';
+          chargesInput.className = 'input-charges';
+          chargesInput.min = '0';
+          chargesInput.max = '20';
+          chargesInput.value = String(item.charges);
+          chargesInput.addEventListener('input', () => {
+            const val = parseInt(chargesInput.value, 10);
+            item.charges = Number.isFinite(val) ? Math.max(0, Math.min(20, val)) : 0;
+            renderPreview();
+          });
+          chargesWrap.appendChild(chargesTxt);
+          chargesWrap.appendChild(chargesInput);
+
+          const frameSelect = document.createElement('select');
+          frameSelect.className = 'select-compact';
+          frameSelect.setAttribute('aria-label', 'カード枠色');
+          for (const [val, label] of Object.entries(FRAME_LABELS)) {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val === 'default' ? '枠:標準' : `枠:${label}`;
+            if (item.frameTheme === val) opt.selected = true;
+            frameSelect.appendChild(opt);
+          }
+          frameSelect.addEventListener('change', () => {
+            item.frameTheme = frameSelect.value;
+            renderPreview();
+          });
+
+          metaRow.appendChild(typeInput);
+          metaRow.appendChild(raritySelect);
+          metaRow.appendChild(attuneLabel);
+          metaRow.appendChild(chargesWrap);
+          metaRow.appendChild(frameSelect);
+
+          // 3段目：効果テキスト
+          const effectTextarea = document.createElement('textarea');
+          effectTextarea.className = 'input-effect';
+          effectTextarea.value = item.effectText;
+          effectTextarea.placeholder = '例: (A):1チャージ使用してマジック・ミサイル呪文を発動...';
+          effectTextarea.setAttribute('aria-label', '効果テキスト');
+          effectTextarea.addEventListener('input', () => {
+            item.effectText = effectTextarea.value;
+            renderPreview();
+          });
+
+          rightCol.appendChild(topRow);
+          rightCol.appendChild(metaRow);
+          rightCol.appendChild(effectTextarea);
+
+          cardRow.appendChild(leftCol);
+          cardRow.appendChild(rightCol);
+          listEl.appendChild(cardRow);
+        }
+      }
+
+      /**
+       * 現在のプレビュー倍率を算出し、CSS変数へ反映する
+       */
+      function applyPreviewScale() {
+        const sheetWmm = 210;
+        const sheetHmm = 297;
+        let scale = 0.75;
+
+        if (state.options.zoom === 'auto') {
+          const pxPerMm = 96 / MM_PER_INCH;
+          const availablePx = Math.max(320, els.previewScroll.clientWidth - 56);
+          scale = Math.min(1, availablePx / (sheetWmm * pxPerMm));
+        } else {
+          scale = parseFloat(state.options.zoom) || 0.75;
+        }
+
+        document.documentElement.style.setProperty('--preview-scale', scale.toFixed(4));
+
+        for (const wrapper of els.sheetsContainer.querySelectorAll('.a4-sheet-wrapper')) {
+          wrapper.style.width = `${(sheetWmm * scale).toFixed(2)}mm`;
+          wrapper.style.height = `${(sheetHmm * scale).toFixed(2)}mm`;
+        }
+      }
+
+      /**
+       * カード内のタイトル・種別・効果テキストが枠からはみ出す場合にフォントサイズを自動縮小する
+       * @param {HTMLElement} cardEl
+       */
+      function fitCardTypography(cardEl) {
+        const titleEl = cardEl.querySelector('.mtg-title-text');
+        if (titleEl) {
+          let pt = 8.2;
+          titleEl.style.fontSize = `${pt}pt`;
+          while (titleEl.scrollWidth > titleEl.clientWidth + 0.5 && pt > 5.8) {
+            pt -= 0.3;
+            titleEl.style.fontSize = `${pt.toFixed(1)}pt`;
+          }
+        }
+
+        const typeEl = cardEl.querySelector('.mtg-type-text');
+        if (typeEl) {
+          let pt = 6.8;
+          typeEl.style.fontSize = `${pt}pt`;
+          while (typeEl.scrollWidth > typeEl.clientWidth + 0.5 && pt > 5.2) {
+            pt -= 0.25;
+            typeEl.style.fontSize = `${pt.toFixed(1)}pt`;
+          }
+        }
+
+        const textBox = cardEl.querySelector('.mtg-text-box');
+        const textContent = cardEl.querySelector('.mtg-text-content');
+        if (textBox && textContent) {
+          let pt = 7.6;
+          textContent.style.fontSize = `${pt}pt`;
+          textContent.style.lineHeight = '1.32';
+          while (textBox.scrollHeight > textBox.clientHeight + 0.5 && pt > 5.0) {
+            pt -= 0.25;
+            textContent.style.fontSize = `${pt.toFixed(1)}pt`;
+            if (pt <= 6.0) {
+              textContent.style.lineHeight = '1.22';
+            }
+          }
+        }
+      }
+
+      /**
+       * 1枚のMTG風カードDOM要素を構築する
+       * @param {typeof state.items[0]} item
+       * @param {number} cardIndex1Based
+       * @param {number} totalCards
+       * @returns {HTMLElement}
+       */
+      function buildCardElement(item, cardIndex1Based, totalCards) {
+        const card = document.createElement('article');
+        card.className = 'mtg-card' + (state.options.cutGuide ? ' is-cut-guide' : '');
+        const effectiveFrame = item.frameTheme === 'default' ? state.options.defaultFrame : item.frameTheme;
+        card.dataset.frame = effectiveFrame;
+        card.title = `${item.name}（クリックで左の一覧を選択）`;
+
+        card.addEventListener('click', () => {
+          state.selectedRowId = item.id;
+          for (const row of els.cardEditorList.querySelectorAll('.card-editor-item')) {
+            const active = row.dataset.id === item.id;
+            row.classList.toggle('is-selected', active);
+            if (active) {
+              row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          }
+        });
+
+        const frame = document.createElement('div');
+        frame.className = 'mtg-frame';
+
+        // タイトルバー
+        const titleBar = document.createElement('div');
+        titleBar.className = 'mtg-title-bar';
+        const titleText = document.createElement('div');
+        titleText.className = 'mtg-title-text';
+        titleText.textContent = item.name.trim() || '名称未設定';
+        titleBar.appendChild(titleText);
+
+        // アート枠
+        const artBox = document.createElement('div');
+        artBox.className = 'mtg-art-box';
+        if (item.imageDataUrl) {
+          const img = document.createElement('img');
+          img.className = 'mtg-art-img' + (state.options.imageFit === 'cover' ? ' is-cover' : '');
+          img.src = item.imageDataUrl;
+          img.alt = item.name;
+          artBox.appendChild(img);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'mtg-art-placeholder';
+          const phName = document.createElement('div');
+          phName.className = 'mtg-art-placeholder-name';
+          phName.textContent = item.name.trim() || '名称未設定';
+          const phHint = document.createElement('div');
+          phHint.className = 'mtg-art-placeholder-hint';
+          phHint.textContent = '画像未設定';
+          ph.appendChild(phName);
+          ph.appendChild(phHint);
+          artBox.appendChild(ph);
+        }
+
+        // タイプバー
+        const typeBar = document.createElement('div');
+        typeBar.className = 'mtg-type-bar';
+        const typeText = document.createElement('div');
+        typeText.className = 'mtg-type-text';
+        const baseType = item.itemType.trim() || '魔法のアイテム';
+        const needsAttuneSuffix = item.attunement && !baseType.includes('同調');
+        typeText.textContent = needsAttuneSuffix ? `${baseType}（要同調）` : baseType;
+
+        const gem = document.createElement('span');
+        gem.className = 'mtg-rarity-gem';
+        gem.dataset.rarity = item.rarity;
+        gem.title = RARITY_LABELS[item.rarity] || item.rarity;
+
+        typeBar.appendChild(typeText);
+        typeBar.appendChild(gem);
+
+        // 効果テキストボックス
+        const textBox = document.createElement('div');
+        textBox.className = 'mtg-text-box';
+        const textContent = document.createElement('div');
+        textContent.className = 'mtg-text-content';
+
+        let bodyText = (item.effectText || '').trim();
+        if (item.charges > 0 && !bodyText.includes('□')) {
+          const boxes = '□'.repeat(item.charges);
+          bodyText = bodyText ? `${bodyText}\nチャージ：${boxes}` : `チャージ：${boxes}`;
+        }
+        textContent.textContent = bodyText;
+        textBox.appendChild(textContent);
+
+        frame.appendChild(titleBar);
+        frame.appendChild(artBox);
+        frame.appendChild(typeBar);
+        frame.appendChild(textBox);
+        card.appendChild(frame);
+
+        if (state.options.showFooter) {
+          const footer = document.createElement('div');
+          footer.className = 'mtg-footer';
+          const leftNum = document.createElement('span');
+          leftNum.textContent = `${cardIndex1Based}/${totalCards}`;
+          const rightMark = document.createElement('span');
+          rightMark.textContent = item.attunement ? 'ATTUNE' : '';
+          footer.appendChild(leftNum);
+          footer.appendChild(rightMark);
+          card.appendChild(footer);
+        }
+
+        return card;
+      }
+
+      /**
+       * 右ペインのA4プレビュー全体を再描画する
+       */
+      function renderPreview() {
+        const expandedCards = [];
+        for (const item of state.items) {
+          for (let n = 0; n < item.quantity; n++) {
+            expandedCards.push(item);
+          }
+        }
+
+        const totalCards = expandedCards.length;
+        const pageCount = totalCards === 0 ? 0 : Math.ceil(totalCards / CARDS_PER_PAGE);
+        const missingCount = state.items.filter((i) => !i.imageDataUrl).length;
+
+        els.summaryTotal.textContent = `合計枚数：${totalCards}枚`;
+        els.summaryPages.textContent = `必要A4用紙：${pageCount}枚`;
+
+        if (missingCount > 0) {
+          els.summaryMissing.hidden = false;
+          els.summaryMissing.textContent = `画像未設定：${missingCount}件`;
+        } else {
+          els.summaryMissing.hidden = true;
+        }
+
+        const container = els.sheetsContainer;
+        container.innerHTML = '';
+
+        if (totalCards === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-preview';
+          empty.innerHTML = '<strong>プレビューするカードがありません</strong><br><span style="font-size:12px; opacity:0.85;">左ペインの「シート読込」「＋ カードを追加」または画像ドロップから魔法アイテムを登録してください。</span>';
+          container.appendChild(empty);
+          return;
+        }
+
+        const renderedCards = [];
+
+        for (let pageIdx = 0; pageIdx < pageCount; pageIdx++) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'a4-sheet-wrapper';
+
+          const pageLabel = document.createElement('div');
+          pageLabel.className = 'sheet-page-label';
+          pageLabel.textContent = `A4 縦 — ${pageIdx + 1} / ${pageCount} ページ`;
+          wrapper.appendChild(pageLabel);
+
+          const sheet = document.createElement('div');
+          sheet.className = 'a4-sheet';
+
+          const stage = document.createElement('div');
+          stage.className = 'sheet-stage';
+
+          const isSeamless = state.options.cardGapMm === 0;
+          const grid = document.createElement('div');
+          grid.className = 'card-grid' + (isSeamless ? ' is-seamless' : '');
+          grid.style.setProperty('--card-gap', `${state.options.cardGapMm}mm`);
+
+          const start = pageIdx * CARDS_PER_PAGE;
+          const slice = expandedCards.slice(start, start + CARDS_PER_PAGE);
+          slice.forEach((item, idxInPage) => {
+            const cardEl = buildCardElement(item, start + idxInPage + 1, totalCards);
+            grid.appendChild(cardEl);
+            renderedCards.push(cardEl);
+          });
+
+          // 密着・直線カット時かつ切り取り線ONの場合、外周トンボを描画する
+          if (isSeamless && state.options.cutGuide && slice.length > 0) {
+            const cols = Math.min(3, slice.length);
+            const rows = Math.ceil(slice.length / 3);
+            for (let c = 0; c <= cols; c++) {
+              const topMark = document.createElement('span');
+              topMark.className = 'crop-mark crop-mark-v is-top';
+              topMark.style.left = `${c * 63}mm`;
+              const bottomMark = document.createElement('span');
+              bottomMark.className = 'crop-mark crop-mark-v is-bottom';
+              bottomMark.style.left = `${c * 63}mm`;
+              grid.appendChild(topMark);
+              grid.appendChild(bottomMark);
+            }
+            for (let r = 0; r <= rows; r++) {
+              const leftMark = document.createElement('span');
+              leftMark.className = 'crop-mark crop-mark-h is-left';
+              leftMark.style.top = `${r * 88}mm`;
+              const rightMark = document.createElement('span');
+              rightMark.className = 'crop-mark crop-mark-h is-right';
+              rightMark.style.top = `${r * 88}mm`;
+              grid.appendChild(leftMark);
+              grid.appendChild(rightMark);
+            }
+          }
+
+          stage.appendChild(grid);
+          sheet.appendChild(stage);
+          wrapper.appendChild(sheet);
+          container.appendChild(wrapper);
+        }
+
+        applyPreviewScale();
+
+        // DOM配置後に文字サイズのはみ出しを自動調整する
+        for (const cardEl of renderedCards) {
+          fitCardTypography(cardEl);
+        }
+      }
+
+      /**
+       * オプションUIの値を state と同期する
+       */
+      function syncOptionsToUI() {
+        els.optDefaultFrame.value = state.options.defaultFrame;
+        els.optCutGuide.checked = state.options.cutGuide;
+        els.optShowFooter.checked = state.options.showFooter;
+        els.previewZoom.value = state.options.zoom;
+
+        for (const radio of document.querySelectorAll('input[name="image-fit"]')) {
+          radio.checked = radio.value === state.options.imageFit;
+        }
+        for (const radio of document.querySelectorAll('input[name="card-gap"]')) {
+          radio.checked = Number(radio.value) === state.options.cardGapMm;
+        }
+      }
+
+      /**
+       * 一覧とプレビューをまとめて再描画する
+       */
+      function renderAll() {
+        renderCardList();
+        renderPreview();
+      }
+
+      // ==========================================
+      // スプレッドシート / CSV パーサー
+      // ==========================================
+
+      /**
+       * RFC 4180 準拠の区切り文字パーサー（引用符内の改行・TSV/CSV両対応）
+       * @param {string} text
+       * @param {string} delimiter
+       * @returns {string[][]}
+       */
+      function parseDelimitedText(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            row.push(field.trim());
+            if (row.some((c) => c !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+        row.push(field.trim());
+        if (row.some((c) => c !== '')) rows.push(row);
+        return rows;
+      }
+
+      /**
+       * レアリティ表記のゆれを正規化する
+       * @param {string} raw
+       * @returns {'common'|'uncommon'|'rare'|'very_rare'|'legendary'|'artifact'}
+       */
+      function normalizeRarity(raw) {
+        const s = (raw || '').trim().toLowerCase().replace(/[\s_・-]+/g, '');
+        if (!s) return 'uncommon';
+        if (/^(common|c|コモン|並)$/.test(s)) return 'common';
+        if (/^(uncommon|u|uc|アンコモン)$/.test(s)) return 'uncommon';
+        if (/^(veryrare|vr|ベリーレア)$/.test(s)) return 'very_rare';
+        if (/^(rare|r|レア)$/.test(s)) return 'rare';
+        if (/^(legendary|l|レジェンダリー|伝説)$/.test(s)) return 'legendary';
+        if (/^(artifact|a|アーティファクト)$/.test(s)) return 'artifact';
+        return 'uncommon';
+      }
+
+      /**
+       * 要同調表記のゆれを正規化する
+       * @param {string} raw
+       * @returns {boolean}
+       */
+      function normalizeAttunement(raw) {
+        const s = (raw || '').trim().toLowerCase();
+        if (!s || /^(不要|なし|無|false|no|0|-|×)$/.test(s)) return false;
+        if (/^(要|要同調|必要|あり|有|true|yes|1|○|〇)$/.test(s)) return true;
+        return s.includes('要') || s.includes('同調');
+      }
+
+      /**
+       * 効果テキスト内のエスケープ改行などを実際の改行へ変換する
+       * @param {string} raw
+       * @returns {string}
+       */
+      function normalizeEffectText(raw) {
+        return (raw || '')
+          .replace(/\\n/g, '\n')
+          .replace(/<br\s*\/?>/gi, '\n')
+          .trim();
+      }
+
+      /**
+       * 貼り付けまたはファイル読込テキストを魔法アイテム配列へ変換する
+       * @param {string} rawText
+       */
+      function parseSheetInput(rawText) {
+        const cleanText = rawText
+          .replace(/^\uFEFF/, '')
+          .split(/\r?\n/)
+          .filter((line) => !/^\s*```/.test(line))
+          .join('\n')
+          .trim();
+        if (!cleanText) return [];
+
+        const firstLine = cleanText.split(/\r?\n/)[0] || '';
+        const delimiter = firstLine.includes('\t') ? '\t' : ',';
+        const rows = parseDelimitedText(cleanText, delimiter);
+        if (rows.length === 0) return [];
+
+        // ヘッダー行判定と列インデックスマッピング
+        let startIndex = 0;
+        const colMap = { name: 0, itemType: 1, rarity: 2, attunement: 3, charges: 4, effectText: 5, quantity: 6 };
+        const headerJoined = rows[0].join(' ').toLowerCase();
+        const looksLikeHeader = /(名前|名称|アイテム|name)/.test(headerJoined) && /(種別|タイプ|効果|レア|type|effect|rarity)/.test(headerJoined);
+
+        if (looksLikeHeader) {
+          startIndex = 1;
+          rows[0].forEach((cell, idx) => {
+            const h = cell.trim().toLowerCase();
+            if (/^(名前|名称|アイテム名|name)$/.test(h)) colMap.name = idx;
+            else if (/^(種別|タイプ|分類|type)$/.test(h)) colMap.itemType = idx;
+            else if (/^(レア|レアリティ|希少度|rarity)$/.test(h)) colMap.rarity = idx;
+            else if (/^(同調|要同調|attunement)$/.test(h)) colMap.attunement = idx;
+            else if (/^(チャージ|回数|charges?)$/.test(h)) colMap.charges = idx;
+            else if (/^(効果|説明|テキスト|effect|description)$/.test(h)) colMap.effectText = idx;
+            else if (/^(枚数|数量|個数|qty|quantity|count)$/.test(h)) colMap.quantity = idx;
+          });
+        }
+
+        const results = [];
+        for (let i = startIndex; i < rows.length; i++) {
+          const cols = rows[i];
+          const name = (cols[colMap.name] || '').trim();
+          if (!name) continue;
+
+          // 3列簡易形式（名前, 種別, 効果）への自動フォールバック
+          if (!looksLikeHeader && cols.length === 3) {
+            results.push({
+              name,
+              itemType: (cols[1] || '').trim() || 'その他の魔法のアイテム',
+              rarity: 'uncommon',
+              attunement: false,
+              charges: 0,
+              effectText: normalizeEffectText(cols[2] || ''),
+              quantity: 1
+            });
+            continue;
+          }
+
+          const itemType = (cols[colMap.itemType] || '').trim() || 'その他の魔法のアイテム';
+          const rarity = normalizeRarity(cols[colMap.rarity] || '');
+          const attunement = normalizeAttunement(cols[colMap.attunement] || '');
+          const chargesRaw = parseInt(cols[colMap.charges] || '0', 10);
+          const charges = Number.isFinite(chargesRaw) ? Math.max(0, Math.min(20, chargesRaw)) : 0;
+          const effectText = normalizeEffectText(cols[colMap.effectText] || '');
+          const qtyRaw = parseInt(cols[colMap.quantity] || '1', 10);
+          const quantity = Number.isFinite(qtyRaw) ? Math.max(1, Math.min(30, qtyRaw)) : 1;
+
+          results.push({
+            name,
+            itemType,
+            rarity,
+            attunement,
+            charges,
+            effectText,
+            quantity
+          });
+        }
+        return results;
+      }
+
+      /**
+       * モーダル内の解析プレビューを更新する
+       */
+      function updateSheetParsePreview() {
+        parsedSheetRows = parseSheetInput(els.sheetPasteInput.value);
+        els.parsePreviewStatus.textContent = `解析プレビュー: ${parsedSheetRows.length}件`;
+        els.btnConfirmSheet.disabled = parsedSheetRows.length === 0;
+
+        if (parsedSheetRows.length === 0) {
+          els.parsePreviewTable.hidden = true;
+          els.parsePreviewTbody.innerHTML = '';
+          return;
+        }
+
+        els.parsePreviewTable.hidden = false;
+        els.parsePreviewTbody.innerHTML = '';
+        const slice = parsedSheetRows.slice(0, 5);
+        for (const r of slice) {
+          const tr = document.createElement('tr');
+          for (let c = 0; c < 6; c++) tr.appendChild(document.createElement('td'));
+          tr.children[0].textContent = r.name;
+          tr.children[1].textContent = r.itemType;
+          tr.children[2].textContent = RARITY_LABELS[r.rarity] || r.rarity;
+          tr.children[3].textContent = r.attunement ? '要' : '不要';
+          tr.children[4].textContent = r.charges > 0 ? String(r.charges) : '-';
+          tr.children[5].textContent = `${r.quantity}枚`;
+          els.parsePreviewTbody.appendChild(tr);
+        }
+        if (parsedSheetRows.length > 5) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 6;
+          td.style.color = 'var(--text-muted)';
+          td.textContent = `…ほか ${parsedSheetRows.length - 5}件`;
+          tr.appendChild(td);
+          els.parsePreviewTbody.appendChild(tr);
+        }
+      }
+
+      /**
+       * CSV/TSVファイルをUTF-8またはShift-JISでデコードしてテキスト欄へ反映する
+       * @param {File} file
+       */
+      async function loadCsvFile(file) {
+        try {
+          const buf = await file.arrayBuffer();
+          let text;
+          try {
+            text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+          } catch {
+            text = new TextDecoder('shift_jis').decode(buf);
+          }
+          els.sheetPasteInput.value = text;
+          updateSheetParsePreview();
+          showToast(`${file.name} を読み込みました`);
+        } catch {
+          showToast('CSV / TSV ファイルの読み込みに失敗しました');
+        }
+      }
+
+      /**
+       * Clipboard API のフォールバックコピー
+       * @param {string} text
+       * @returns {boolean}
+       */
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        els.sheetDialog.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          previousFocus?.focus?.({ preventScroll: true });
+        }
+      }
+
+      // closedby 未対応ブラウザ向けのライトディスミス補完
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        els.sheetDialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = outside(e, els.sheetDialog);
+        });
+        els.sheetDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e, els.sheetDialog)) els.sheetDialog.close();
+        });
+      }
+
+      // ==========================================
+      // イベントリスナー登録
+      // ==========================================
+
+      // 一括画像ドロップ
+      els.bulkDropzone.addEventListener('click', () => {
+        els.bulkFileInput.value = '';
+        els.bulkFileInput.click();
+      });
+      els.bulkDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          els.bulkFileInput.click();
+        }
+      });
+      els.bulkDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.bulkDropzone.classList.add('is-dragover');
+      });
+      els.bulkDropzone.addEventListener('dragleave', () => {
+        els.bulkDropzone.classList.remove('is-dragover');
+      });
+      els.bulkDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.bulkDropzone.classList.remove('is-dragover');
+        if (e.dataTransfer?.files?.length) {
+          handleBulkImages(e.dataTransfer.files);
+        }
+      });
+      els.bulkFileInput.addEventListener('change', () => {
+        if (els.bulkFileInput.files?.length) {
+          handleBulkImages(els.bulkFileInput.files);
+        }
+      });
+
+      // 行単位の画像ファイル選択
+      els.rowFileInput.addEventListener('change', () => {
+        const file = els.rowFileInput.files?.[0];
+        if (file && pendingRowImageTargetId) {
+          setRowImage(pendingRowImageTargetId, file);
+        }
+        pendingRowImageTargetId = null;
+      });
+
+      // クリップボード画像ペースト（選択中のカードへ反映）
+      document.addEventListener('paste', (e) => {
+        if (!state.selectedRowId) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const clipItem of items) {
+          if (clipItem.type.startsWith('image/')) {
+            const blob = clipItem.getAsFile();
+            if (blob) {
+              e.preventDefault();
+              setRowImage(state.selectedRowId, blob);
+              break;
+            }
+          }
+        }
+      });
+
+      // カード追加
+      els.btnAddRow.addEventListener('click', () => {
+        const newItem = createMagicItem({ name: `魔法アイテム ${state.items.length + 1}` });
+        state.items.push(newItem);
+        state.selectedRowId = newItem.id;
+        renderAll();
+      });
+
+      // シート読込モーダル
+      els.btnOpenSheetModal.addEventListener('click', () => {
+        updateSheetParsePreview();
+        els.sheetDialog.showModal();
+      });
+      els.btnCloseSheetDialog.addEventListener('click', () => els.sheetDialog.close());
+      let promptCopyTimer = null;
+      els.btnCopyAiPrompt.addEventListener('click', async () => {
+        let copied = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(AI_EXTRACTION_PROMPT);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            copied = legacyCopy(AI_EXTRACTION_PROMPT);
+          } catch {
+            copied = false;
+          }
+        }
+        if (copied) {
+          showToast('NotebookLM / Gemini用プロンプトをコピーしました');
+          const defaultLabel = 'NotebookLM / Gemini用プロンプトをコピー';
+          els.btnCopyAiPrompt.textContent = 'コピーしました ✓';
+          clearTimeout(promptCopyTimer);
+          promptCopyTimer = setTimeout(() => {
+            els.btnCopyAiPrompt.textContent = defaultLabel;
+          }, 1800);
+        } else {
+          showToast('クリップボードへのコピーに失敗しました');
+        }
+      });
+      els.btnCancelSheet.addEventListener('click', () => els.sheetDialog.close());
+      els.sheetDialog.addEventListener('close', () => {
+        els.sheetDialog.returnValue = '';
+      });
+      els.sheetPasteInput.addEventListener('input', updateSheetParsePreview);
+      els.btnSelectCsv.addEventListener('click', () => {
+        els.csvFileInput.value = '';
+        els.csvFileInput.click();
+      });
+      els.csvFileInput.addEventListener('change', () => {
+        const file = els.csvFileInput.files?.[0];
+        if (file) loadCsvFile(file);
+      });
+      els.btnDownloadTemplate.addEventListener('click', () => {
+        const bom = '\uFEFF';
+        const csv = bom + [
+          '名前,種別,レアリティ,要同調,チャージ,効果,枚数',
+          '呪文の巻物：クラウドキル,呪文の巻物,レア,不要,0,"クラウドキル呪文を1アクションで発動できる（呪文セーヴ難易度17）。",1',
+          'ワンド・オヴ・マジック・ミサイルズ,ワンド,アンコモン,不要,7,"7チャージ(1d6+1回復)\\n(A):1チャージ使用してレベル1のマジック・ミサイル呪文を発動、追加1チャージごとにレベル1上昇",1',
+          'ポーション・オヴ・ヒーリング,ポーション,コモン,不要,0,"1アクションで飲むと2d4+2のHPを回復する。",2'
+        ].join('\r\n') + '\r\n';
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'magic_items_template.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      els.btnConfirmSheet.addEventListener('click', () => {
+        if (parsedSheetRows.length === 0) return;
+        const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'append';
+        const newItems = parsedSheetRows.map((r) => createMagicItem(r));
+        if (mode === 'replace') {
+          state.items = newItems;
+        } else {
+          state.items.push(...newItems);
+        }
+        state.selectedRowId = newItems[0]?.id || null;
+        els.sheetDialog.close();
+        renderAll();
+        showToast(`${newItems.length}件の魔法アイテムを取り込みました`);
+      });
+
+      // 全体オプション
+      els.optDefaultFrame.addEventListener('change', () => {
+        state.options.defaultFrame = els.optDefaultFrame.value;
+        renderPreview();
+      });
+      for (const radio of document.querySelectorAll('input[name="image-fit"]')) {
+        radio.addEventListener('change', () => {
+          if (radio.checked) {
+            state.options.imageFit = radio.value;
+            renderPreview();
+          }
+        });
+      }
+      for (const radio of document.querySelectorAll('input[name="card-gap"]')) {
+        radio.addEventListener('change', () => {
+          if (radio.checked) {
+            state.options.cardGapMm = Number(radio.value) || 0;
+            renderPreview();
+          }
+        });
+      }
+      els.optCutGuide.addEventListener('change', () => {
+        state.options.cutGuide = els.optCutGuide.checked;
+        renderPreview();
+      });
+      els.optShowFooter.addEventListener('change', () => {
+        state.options.showFooter = els.optShowFooter.checked;
+        renderPreview();
+      });
+      els.previewZoom.addEventListener('change', () => {
+        state.options.zoom = els.previewZoom.value;
+        applyPreviewScale();
+      });
+
+      // 印刷・JSON保存読込・全クリア
+      els.btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      els.btnExportJson.addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          type: 'dnd-magic-items',
+          exportedAt: new Date().toISOString(),
+          options: state.options,
+          items: state.items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `magic_items_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('プリセットJSONを保存しました');
+      });
+
+      els.btnImportJson.addEventListener('click', () => {
+        els.jsonFileInput.value = '';
+        els.jsonFileInput.click();
+      });
+      els.jsonFileInput.addEventListener('change', async () => {
+        const file = els.jsonFileInput.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.items)) throw new Error('Invalid format');
+          const validRarities = Object.keys(RARITY_LABELS);
+          const validFrames = Object.keys(FRAME_LABELS);
+          state.items = data.items.map((raw) => createMagicItem({
+            name: String(raw.name || '名称未設定'),
+            itemType: String(raw.itemType || 'その他の魔法のアイテム'),
+            rarity: validRarities.includes(raw.rarity) ? raw.rarity : 'uncommon',
+            attunement: Boolean(raw.attunement),
+            charges: Math.max(0, Math.min(20, parseInt(raw.charges, 10) || 0)),
+            effectText: String(raw.effectText || ''),
+            quantity: Math.max(1, Math.min(30, parseInt(raw.quantity, 10) || 1)),
+            frameTheme: validFrames.includes(raw.frameTheme) ? raw.frameTheme : 'default',
+            imageDataUrl: typeof raw.imageDataUrl === 'string' ? raw.imageDataUrl : null
+          }));
+          if (data.options && typeof data.options === 'object') {
+            if (['artifact', 'white', 'blue', 'black', 'red', 'green', 'gold'].includes(data.options.defaultFrame)) {
+              state.options.defaultFrame = data.options.defaultFrame;
+            }
+            if (['contain', 'cover'].includes(data.options.imageFit)) {
+              state.options.imageFit = data.options.imageFit;
+            }
+            if ([0, 2].includes(Number(data.options.cardGapMm))) {
+              state.options.cardGapMm = Number(data.options.cardGapMm);
+            }
+            if (typeof data.options.cutGuide === 'boolean') state.options.cutGuide = data.options.cutGuide;
+            if (typeof data.options.showFooter === 'boolean') state.options.showFooter = data.options.showFooter;
+            if (typeof data.options.zoom === 'string') state.options.zoom = data.options.zoom;
+          }
+          state.selectedRowId = state.items[0]?.id || null;
+          syncOptionsToUI();
+          renderAll();
+          showToast(`プリセットを読み込みました（${state.items.length}件）`);
+        } catch {
+          showToast('JSONファイルの形式が正しくありません');
+        }
+      });
+
+      els.btnClearAll.addEventListener('click', () => {
+        if (state.items.length === 0) return;
+        els.clearDialog.showModal();
+      });
+      els.clearDialog.addEventListener('close', () => {
+        if (els.clearDialog.returnValue === 'confirm') {
+          state.items = [];
+          state.selectedRowId = null;
+          renderAll();
+          showToast('カードをすべてクリアしました');
+        }
+        els.clearDialog.returnValue = '';
+      });
+
+      // ペイン境界リサイズ
+      let isResizing = false;
+      els.resizer.addEventListener('pointerdown', (e) => {
+        isResizing = true;
+        els.resizer.classList.add('is-dragging');
+        els.resizer.setPointerCapture(e.pointerId);
+      });
+      els.resizer.addEventListener('pointermove', (e) => {
+        if (!isResizing) return;
+        const clamped = Math.max(380, Math.min(760, e.clientX));
+        document.documentElement.style.setProperty('--sidebar-width', `${clamped}px`);
+        if (state.options.zoom === 'auto') applyPreviewScale();
+      });
+      const stopResize = () => {
+        if (!isResizing) return;
+        isResizing = false;
+        els.resizer.classList.remove('is-dragging');
+      };
+      els.resizer.addEventListener('pointerup', stopResize);
+      els.resizer.addEventListener('pointercancel', stopResize);
+
+      window.addEventListener('resize', () => {
+        if (state.options.zoom === 'auto') applyPreviewScale();
+      });
+
+      // 初期描画
+      syncOptionsToUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

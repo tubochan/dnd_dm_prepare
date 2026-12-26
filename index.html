@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRPG ペーパーミニ A4印刷レイアウト生成ツール</title>
+  <style>
+    :root {
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --bg-app: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-preview: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --sidebar-width: 510px;
+      --preview-scale: 0.75;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-app);
+      accent-color: var(--accent);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* 2ペイン構成 */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* 左ペイン */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: 360px;
+      max-width: 720px;
+      height: 100%;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .tool-nav {
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+    }
+
+    .tool-nav-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tool-nav-link:hover {
+      color: var(--text-main);
+    }
+
+    .tool-nav-link[aria-current="page"] {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .sidebar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-subtitle {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ボタン共通 */
+    button, .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: #ffffff;
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 11.5px;
+    }
+
+    .btn-icon {
+      padding: 3px 6px;
+      min-width: 24px;
+      height: 24px;
+      font-size: 12px;
+    }
+
+    /* クイックアクションバー */
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .quick-actions button {
+      flex: 1;
+    }
+
+    /* 一括ドロップエリア */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      background: var(--bg-app);
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* テーブルメタ情報 */
+    .table-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .table-meta-tip {
+      color: var(--text-light);
+    }
+
+    /* モンスター一覧テーブル */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    .monster-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .monster-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .monster-table td {
+      padding: 6px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+
+    .monster-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .monster-table tbody tr {
+      transition: background-color 0.12s;
+    }
+
+    .monster-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .monster-table tbody tr.is-selected {
+      background: #eef2ff;
+    }
+
+    .col-img { width: 62px; text-align: center !important; }
+    .col-name { width: auto; }
+    .col-size { width: 110px; }
+    .col-qty { width: 84px; text-align: center !important; }
+    .col-ops { width: 56px; text-align: center !important; }
+
+    /* 画像セル */
+    .cell-drop {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      background: #f8fafc;
+      overflow: hidden;
+      font-size: 9.5px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2px;
+      user-select: none;
+    }
+
+    .cell-drop:hover, .cell-drop.is-dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cell-drop.has-image {
+      border-style: solid;
+      border-color: var(--border);
+      padding: 0;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+
+    .cell-drop img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cell-clear-img {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1;
+      display: none;
+    }
+
+    .cell-drop.has-image:hover .cell-clear-img,
+    .cell-drop.has-image:focus-within .cell-clear-img {
+      display: inline-flex;
+    }
+
+    /* テーブル内入力 */
+    .input-name {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .select-size {
+      width: 100%;
+      padding: 4px 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .custom-size-box {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+
+    .custom-size-box input {
+      width: 100%;
+      padding: 2px 4px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      min-width: 0;
+    }
+
+    .custom-size-box select {
+      grid-column: span 2;
+      padding: 2px 4px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11px;
+      background: #ffffff;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .qty-control button {
+      border: none;
+      border-radius: 0;
+      padding: 2px 6px;
+      height: 24px;
+      min-width: 22px;
+      background: var(--bg-subtle);
+    }
+
+    .qty-control input {
+      width: 34px;
+      border: none;
+      text-align: center;
+      font-size: 12px;
+      padding: 2px 0;
+      -moz-appearance: textfield;
+    }
+
+    .qty-control input::-webkit-outer-spin-button,
+    .qty-control input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .ops-group {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--text-light);
+      padding: 20px 10px !important;
+      font-size: 12px;
+    }
+
+    /* オプション群 */
+    .option-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 26px;
+    }
+
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .option-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .select-compact {
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      background: #ffffff;
+    }
+
+    .swatch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid #94a3b8;
+      min-width: 20px;
+    }
+
+    .swatch-btn.is-active {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .color-picker {
+      width: 26px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .radio-group {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flap-controls {
+      padding: 6px 8px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flap-controls.is-disabled {
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    .flap-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flap-slider-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .flap-slider-row input[type="number"] {
+      width: 58px;
+      padding: 2px 5px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 11.5px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 2px 7px;
+      font-size: 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .chip-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chip-btn.is-active:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* アクションエリア */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-grid .btn-print {
+      grid-column: span 2;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .action-grid .btn-clear-all {
+      grid-column: span 2;
+    }
+
+    /* リサイズハンドル */
+    .resizer {
+      width: 6px;
+      height: 100%;
+      background: #e2e8f0;
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background-color 0.15s;
+    }
+
+    .resizer:hover, .resizer.is-dragging {
+      background: var(--accent);
+    }
+
+    /* 右ペイン（プレビュー） */
+    .preview-pane {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: var(--bg-preview);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 10;
+    }
+
+    .preview-summary {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+
+    .summary-badge {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .summary-warn {
+      background: #f59e0b;
+      color: #111827;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .summary-info {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .preview-controls select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    .sheets-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .empty-preview {
+      color: #e2e8f0;
+      text-align: center;
+      padding: 60px 24px;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      max-width: 460px;
+    }
+
+    /* A4シートラッパー＆シート本体 */
+    .a4-sheet-wrapper {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .sheet-page-label {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      transform-origin: top left;
+      transform: scale(var(--preview-scale));
+      overflow: hidden;
+    }
+
+    .a4-sheet.landscape {
+      width: 297mm;
+      height: 210mm;
+    }
+
+    .sheet-rows {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .sheet-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    /* コマ（スタンディ）幾何学レイアウト */
+    .standee {
+      box-sizing: border-box;
+      width: var(--w-mm);
+      height: var(--total-h-mm);
+      background-color: var(--card-bg, #ffffff);
+      border: 0.5pt solid var(--cut-color, #888888);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flap {
+      height: var(--flap-mm);
+      flex: 0 0 var(--flap-mm);
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flap-top {
+      border-bottom: 0.5pt dotted var(--valley-color, #999999);
+    }
+
+    .flap-bottom {
+      border-top: 0.5pt dotted var(--valley-color, #999999);
+    }
+
+    .flap-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.5mm;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: var(--label-color, #334155);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .flap-top .flap-inner {
+      transform: rotate(180deg);
+    }
+
+    .face {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 山折り線：.face-back 自体は回転させず border-bottom を維持する */
+    .face-back {
+      border-bottom: 0.5pt dashed var(--mountain-color, #999999);
+    }
+
+    /* 裏面は .face-inner のみを180度回転させ、足元が上辺（谷折り線）に接するようにする */
+    .face-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .face-back .face-inner {
+      transform: rotate(180deg);
+    }
+
+    .face-art {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      transform-origin: center bottom;
+      transform: scale(var(--art-scale, 1));
+      display: block;
+    }
+
+    .face-art.is-cover {
+      object-fit: cover;
+    }
+
+    .face-art.is-align-center {
+      object-position: center center;
+      transform-origin: center center;
+    }
+
+    .placeholder-art {
+      width: calc(100% - 3mm);
+      height: calc(100% - 3mm);
+      margin-bottom: 1.5mm;
+      border: 0.5pt dashed var(--valley-color, #999999);
+      border-radius: 1.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5mm;
+      text-align: center;
+      color: var(--label-color, #475569);
+      font-size: 7pt;
+      gap: 1mm;
+    }
+
+    .placeholder-name {
+      font-weight: 700;
+      word-break: break-word;
+      line-height: 1.2;
+    }
+
+    .placeholder-hint {
+      font-size: 6pt;
+      opacity: 0.75;
+    }
+
+    .num-badge {
+      position: absolute;
+      right: 1.2mm;
+      bottom: 1.2mm;
+      min-width: 4.5mm;
+      height: 4.5mm;
+      padding: 0 1mm;
+      border-radius: 999px;
+      background: var(--badge-bg, rgba(15, 23, 42, 0.85));
+      color: var(--badge-fg, #ffffff);
+      font-size: 7.5pt;
+      font-weight: 700;
+      line-height: 4.5mm;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .inline-label {
+      position: absolute;
+      left: 1.2mm;
+      bottom: 1.2mm;
+      max-width: calc(100% - 8mm);
+      padding: 0.3mm 1.2mm;
+      border-radius: 1mm;
+      background: var(--inline-label-bg, rgba(255, 255, 255, 0.82));
+      color: var(--label-color, #0f172a);
+      font-size: 6.5pt;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ネイティブダイアログ */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      max-width: 640px;
+      width: calc(100vw - 32px);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+      color: var(--text-main);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dialog-body {
+      padding: 16px 18px;
+      max-height: 70vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialog-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg-app);
+    }
+
+    .sheet-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .import-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      flex-wrap: wrap;
+    }
+
+    .ai-prompt-bar-text {
+      line-height: 1.35;
+    }
+
+    .parse-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      border: 1px solid var(--border-light);
+    }
+
+    .parse-preview-table th, .parse-preview-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .parse-preview-table th {
+      background: var(--bg-subtle);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 印刷用スタイル */
+    @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      .app-shell {
+        display: block !important;
+        height: auto !important;
+        width: auto !important;
+        overflow: visible !important;
+      }
+
+      .sidebar,
+      .resizer,
+      .preview-header,
+      .sheet-page-label,
+      .toast,
+      dialog {
+        display: none !important;
+      }
+
+      .preview-pane,
+      .preview-scroll,
+      .sheets-container {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+
+      .a4-sheet-wrapper {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+      }
+
+      .a4-sheet-wrapper:not(:last-child) {
+        break-after: page;
+        page-break-after: always;
+      }
+
+      /* @page margin: 10mm が余白を担当するため、印刷時は padding: 0 にして二重余白を防ぐ */
+      .a4-sheet {
+        width: 100% !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        background: transparent !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style">@page { size: A4 portrait; margin: 10mm; }</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左ペイン：コントロール＆モンスター一覧テーブル -->
+    <aside class="sidebar" id="sidebar">
+      <header class="sidebar-header">
+        <nav class="tool-nav" aria-label="ツール切り替え">
+          <a href="./index.html" class="tool-nav-link" aria-current="page">ペーパーミニ</a>
+          <a href="./magic-items.html" class="tool-nav-link">魔法アイテムカード</a>
+        </nav>
+        <h1 class="sidebar-title">TRPG ペーパーミニ A4印刷メーカー</h1>
+        <p class="sidebar-subtitle">1インチ＝2.54cm実寸・表裏自動反転・A4自動改ページ</p>
+      </header>
+
+      <!-- 一括操作＆画像ドロップ -->
+      <section class="sidebar-section">
+        <div class="quick-actions">
+          <button type="button" id="btn-open-sheet-modal" class="btn-primary">シート読込 (Excel / スプレッドシート)</button>
+          <button type="button" id="btn-add-row">＋ 行を追加</button>
+        </div>
+
+        <div class="dropzone" id="bulk-dropzone" tabindex="0" role="button" aria-label="画像を一括ドロップまたは選択">
+          <div class="dropzone-main">画像を一括ドラッグ＆ドロップ / クリックして選択</div>
+          <div class="dropzone-sub">PNG / JPEG / WebP対応。同名で画像未設定の行があれば自動紐づけします</div>
+          <input type="file" id="bulk-file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        </div>
+      </section>
+
+      <!-- モンスター一覧表 -->
+      <section class="sidebar-section">
+        <div class="section-title">
+          <span>モンスター・キャラ一覧</span>
+        </div>
+        <div class="table-meta">
+          <span id="table-stats">登録: 0種 / 画像設定済: 0/0件</span>
+          <span class="table-meta-tip">行を選択して Ctrl+V で画像貼付可</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="monster-table" aria-label="モンスター一覧">
+            <thead>
+              <tr>
+                <th class="col-img">画像</th>
+                <th class="col-name">名前</th>
+                <th class="col-size">サイズ</th>
+                <th class="col-qty">数</th>
+                <th class="col-ops">操作</th>
+              </tr>
+            </thead>
+            <tbody id="monster-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 全体印刷・表示オプション -->
+      <section class="sidebar-section">
+        <h2 class="section-title">印刷・表示オプション</h2>
+        <div class="option-grid">
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-flap" checked>
+              <span>台座折り代フラップ</span>
+            </label>
+          </div>
+
+          <div class="flap-controls" id="flap-controls">
+            <div class="flap-slider-row">
+              <input type="range" id="opt-flap-range" min="0.5" max="5.08" step="0.01" value="1.0" aria-label="フラップ幅スライダー">
+              <input type="number" id="opt-flap-cm" min="0.5" max="5.08" step="0.01" value="1.00" aria-label="フラップ幅 (cm)">
+              <span style="font-size: 11.5px; color: var(--text-muted);">cm</span>
+            </div>
+            <div class="chip-group" id="flap-presets">
+              <button type="button" class="chip-btn" data-cm="0.5">0.5cm 差込</button>
+              <button type="button" class="chip-btn is-active" data-cm="1">1.0cm 標準</button>
+              <button type="button" class="chip-btn" data-cm="1.8">1.8cm 2段最大</button>
+              <button type="button" class="chip-btn" data-cm="2.54">2.54cm 1in</button>
+              <button type="button" class="chip-btn" id="btn-flap-same-as-face" data-cm="5.08">5.08cm コマ同寸</button>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-auto-height" checked>
+              <span>フラップに合わせ片面高さを自動調整 (幅維持)</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-auto-trim">
+              <span>画像の余白を自動カットして拡大</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">画像のフィット方法</span>
+            <div class="radio-group">
+              <label class="option-label">
+                <input type="radio" name="image-fit" value="contain" checked>
+                <span>全体を表示</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="image-fit" value="cover">
+                <span>枠いっぱいに拡大</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">画像の縦位置</span>
+            <div class="radio-group">
+              <label class="option-label">
+                <input type="radio" name="image-align" value="bottom" checked>
+                <span>下揃え（土台側）</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="image-align" value="center">
+                <span>中央揃え</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flap-controls">
+            <div class="flap-slider-row">
+              <span style="font-size: 12px; font-weight: 500; white-space: nowrap;">画像拡大倍率</span>
+              <input type="range" id="opt-image-scale" min="100" max="200" step="5" value="100" aria-label="画像拡大倍率スライダー">
+              <span id="opt-image-scale-val" style="font-size: 11.5px; font-variant-numeric: tabular-nums; min-width: 36px; text-align: right;">100%</span>
+              <button type="button" id="btn-reset-image-scale" class="btn-sm" style="padding: 2px 6px; font-size: 11px;">100%</button>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-pack-optimize" checked>
+              <span>用紙節約のため自動で並び替えて詰める</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-badge">
+              <span>個体識別番号バッジ (2体以上で印字)</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label class="option-label">
+              <input type="checkbox" id="opt-label" checked>
+              <span>キャラクター名ラベルを表示</span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">コマ背景色</span>
+            <div class="swatch-group" id="bg-swatches">
+              <button type="button" class="swatch-btn is-active" data-color="#ffffff" style="background:#ffffff;" title="白"></button>
+              <button type="button" class="swatch-btn" data-color="#f4ecd8" style="background:#f4ecd8;" title="羊皮紙"></button>
+              <button type="button" class="swatch-btn" data-color="#e5e7eb" style="background:#e5e7eb;" title="グレー"></button>
+              <button type="button" class="swatch-btn" data-color="#2b2b2b" style="background:#2b2b2b;" title="ダークグレー"></button>
+              <button type="button" class="swatch-btn" data-color="#000000" style="background:#000000;" title="黒"></button>
+              <input type="color" id="opt-bg-color" class="color-picker" value="#ffffff" aria-label="背景色をカスタム指定">
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span style="font-size: 12px; font-weight: 500;">用紙の向き</span>
+            <div class="radio-group">
+              <label class="option-label">
+                <input type="radio" name="orientation" value="auto" checked>
+                <span>自動(最適)</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="orientation" value="portrait">
+                <span>A4 縦</span>
+              </label>
+              <label class="option-label">
+                <input type="radio" name="orientation" value="landscape">
+                <span>A4 横</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- アクションボタン -->
+      <section class="sidebar-section">
+        <div class="action-grid">
+          <button type="button" id="btn-print" class="btn-primary btn-print">A4印刷 / PDF保存</button>
+          <button type="button" id="btn-export-json">プリセット保存 (JSON)</button>
+          <button type="button" id="btn-import-json">プリセット読込 (JSON)</button>
+          <button type="button" id="btn-clear-all" class="btn-danger btn-clear-all">全クリア</button>
+        </div>
+        <input type="file" id="json-file-input" accept="application/json,.json" hidden>
+      </section>
+    </aside>
+
+    <!-- ペイン境界リサイズハンドル -->
+    <div class="resizer" id="resizer" aria-hidden="true"></div>
+
+    <!-- 右ペイン：A4リアルタイムプレビュー -->
+    <main class="preview-pane">
+      <div class="preview-header">
+        <div class="preview-summary">
+          <span class="summary-badge" id="summary-total">合計コマ数：0体</span>
+          <span class="summary-badge" id="summary-pages">必要A4用紙：0枚</span>
+          <span class="summary-badge" id="summary-orientation">用紙：A4縦（自動）</span>
+          <span class="summary-badge summary-info" id="summary-auto-note" hidden></span>
+          <span class="summary-badge" id="summary-missing" hidden>画像未設定：0件</span>
+          <span class="summary-warn" id="summary-oversize" hidden>用紙枠を超えるサイズのコマがあります</span>
+        </div>
+        <div class="preview-controls">
+          <label for="preview-zoom">表示倍率:</label>
+          <select id="preview-zoom">
+            <option value="auto" selected>自動フィット</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="preview-scroll">
+        <div class="sheets-container" id="sheets-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- スプレッドシート / CSV 読込ダイアログ -->
+  <dialog id="sheet-import-dialog" aria-labelledby="sheet-dialog-title">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="sheet-dialog-title">Excel / スプレッドシートからリスト読込</h1>
+      <button type="button" id="btn-close-sheet-dialog" class="btn-sm">閉じる</button>
+    </div>
+    <div class="dialog-body">
+      <div class="ai-prompt-bar">
+        <div class="ai-prompt-bar-text">
+          <strong>AIでシナリオから一括抽出:</strong> NotebookLM や Gemini に下のプロンプトを渡すとそのまま貼れるCSVが作れます
+        </div>
+        <button type="button" id="btn-copy-ai-prompt" class="btn-primary btn-sm">NotebookLM / Gemini用プロンプトをコピー</button>
+      </div>
+
+      <div class="import-toolbar">
+        <div class="option-inline">
+          <button type="button" id="btn-select-csv" class="btn-sm">CSV / TSV ファイルを選択</button>
+          <button type="button" id="btn-download-template" class="btn-sm">テンプレートCSVをダウンロード</button>
+          <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden>
+        </div>
+        <div class="radio-group" style="font-size: 12px;">
+          <label class="option-label">
+            <input type="radio" name="import-mode" value="append" checked>
+            <span>末尾に追加</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="import-mode" value="replace">
+            <span>既存リストを入れ替え</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="sheet-paste-input" style="display:block; font-weight:600; font-size:12px; margin-bottom:4px;">
+          ExcelやGoogleスプレッドシートで「名前 / サイズ / 数量」のセル範囲をコピーして貼り付け:
+        </label>
+        <textarea id="sheet-paste-input" class="sheet-textarea" autofocus placeholder="例:&#10;名前&#9;サイズ&#9;数量&#10;ゴブリン&#9;中型&#9;6&#10;オーガ&#9;大型&#9;2&#10;ヤングドラゴン&#9;超大型&#9;1"></textarea>
+      </div>
+
+      <div>
+        <div style="font-size: 12px; font-weight: 600; margin-bottom: 4px;" id="parse-preview-status">
+          解析プレビュー: 0件
+        </div>
+        <table class="parse-preview-table" id="parse-preview-table" hidden>
+          <thead>
+            <tr>
+              <th>名前</th>
+              <th>サイズ</th>
+              <th>数量</th>
+            </tr>
+          </thead>
+          <tbody id="parse-preview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" id="btn-cancel-sheet">キャンセル</button>
+      <button type="button" id="btn-confirm-sheet" class="btn-primary" disabled>取り込む</button>
+    </div>
+  </dialog>
+
+  <!-- 全クリア確認ダイアログ -->
+  <dialog id="clear-confirm-dialog" aria-labelledby="clear-dialog-title">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="clear-dialog-title">リストをすべてクリアしますか？</h1>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">
+        登録されているすべてのモンスターと画像データが削除されます。この操作は元に戻せません。
+      </p>
+    </div>
+    <form method="dialog" class="dialog-footer">
+      <button type="submit" value="cancel" autofocus>キャンセル</button>
+      <button type="submit" value="confirm" class="btn-danger-solid">すべてクリア</button>
+    </form>
+  </dialog>
+
+  <!-- 行単位の画像選択用隠しインプット -->
+  <input type="file" id="row-file-input" accept="image/png,image/jpeg,image/webp" hidden>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /** @const {number} 1インチあたりのミリメートル数 */
+      const MM_PER_INCH = 25.4;
+
+      /** @const {string} NotebookLM / Gemini 用のシナリオモンスター抽出プロンプト */
+      const AI_EXTRACTION_PROMPT = [
+        'アップロードされたTRPGシナリオ（D&D 5e）を参照し、ペーパーミニ（キャラコマ）印刷ツールに取り込むためのモンスター・NPCリストを作成してください。',
+        '',
+        '【対象範囲】',
+        '（例：第1章すべて / 「◯◯の洞窟」エリアのみ / 全編）',
+        '',
+        '【出力ルール】',
+        '1. 必ずコードブロック（```csv）内に、以下の3列のCSV形式（カンマ区切り）のみで出力してください。',
+        '   ヘッダー行：`名前,サイズ,数量`',
+        '2. 名前：',
+        '   - シナリオ内の名称を日本語で記載してください（英語名しか記載がない場合はカタカナまたは原語）。',
+        '   - 名前にカンマ（`,`）は含めないでください。',
+        '   - 同一種のモンスターが複数エリアに登場する場合は、行を分けず1行にまとめてください。',
+        '3. サイズ（D&D 5e準拠）：',
+        '   - 以下のいずれかのみを使用してください：',
+        '     - `中型`（超小型・小型・中型はすべて1マス基準のため `中型`）',
+        '     - `大型`（2×2マス）',
+        '     - `超大型`（3×3マス。超巨大／4×4マス以上が登場する場合は `10.16x10.16cm` と記載）',
+        '   - シナリオ本文にサイズの明記がない場合は、D&D 5eの標準データ（モンスターマニュアル等）に基づいて判定してください。',
+        '4. 数量（印刷する最大同時登場数）：',
+        '   - 全エリアの単純合計ではなく、「1回の遭遇・戦闘で同時に盤面に並ぶ最大数」を半角整数（1〜30）で算出してください。',
+        '   - `1d4+2` などのダイス表記がある場合は、不足を防ぐため最大値（例：`6`）を採用してください。',
+        '   - 盤面に配置する可能性が高い重要NPC（戦闘・護衛・会話シーン等）も含めてください（数量 `1`）。',
+        '5. コードブロックの外に、補足として「各モンスターが登場するエリア／章」と「サイズや数量の根拠（ダイス表記や同時登場箇所）」を簡潔な箇条書きで添えてください。'
+      ].join('\n');
+
+      /** @const {Record<string, {label: string, widthMm: number, heightMm: number}>} 標準サイズプリセット */
+      const SIZE_PRESETS = {
+        medium: { label: '中型 (1×2in)', widthMm: 1 * MM_PER_INCH, heightMm: 2 * MM_PER_INCH },
+        large:  { label: '大型 (2×2in)', widthMm: 2 * MM_PER_INCH, heightMm: 2 * MM_PER_INCH },
+        huge:   { label: '超大型 (3×3in)', widthMm: 3 * MM_PER_INCH, heightMm: 3 * MM_PER_INCH }
+      };
+
+      /**
+       * アプリケーション全体の状態
+       * @type {{
+       *   items: Array<{
+       *     id: string,
+       *     name: string,
+       *     sizePreset: 'medium'|'large'|'huge'|'custom',
+       *     customWidth: number,
+       *     customHeight: number,
+       *     customUnit: 'cm'|'in',
+       *     quantity: number,
+       *     imageDataUrl: string|null
+       *   }>,
+       *   selectedRowId: string|null,
+       *   options: {
+       *     flapEnabled: boolean,
+       *     flapHeightMm: number,
+       *     autoHeight: boolean,
+       *     packOptimize: boolean,
+       *     badgeEnabled: boolean,
+       *     labelEnabled: boolean,
+       *     bgColor: string,
+       *     orientation: 'auto'|'portrait'|'landscape',
+       *     zoom: string
+       *   }
+       * }}
+       */
+      const state = {
+        items: [],
+        selectedRowId: null,
+        options: {
+          flapEnabled: true,
+          flapHeightMm: 10,
+          autoHeight: true,
+          autoTrim: false,
+          imageFit: 'contain',
+          imageAlign: 'bottom',
+          imageScale: 100,
+          packOptimize: true,
+          badgeEnabled: false,
+          labelEnabled: true,
+          bgColor: '#ffffff',
+          orientation: 'auto',
+          zoom: 'auto'
+        }
+      };
+
+      let currentEffectiveOrientation = 'portrait';
+      let pendingRowImageTargetId = null;
+      let parsedSheetRows = [];
+      let toastTimer = null;
+      const trimmedImageCache = new Map();
+      const pendingTrimSet = new Set();
+
+      // DOM参照
+      const els = {
+        sidebar: document.getElementById('sidebar'),
+        resizer: document.getElementById('resizer'),
+        btnOpenSheetModal: document.getElementById('btn-open-sheet-modal'),
+        btnAddRow: document.getElementById('btn-add-row'),
+        bulkDropzone: document.getElementById('bulk-dropzone'),
+        bulkFileInput: document.getElementById('bulk-file-input'),
+        rowFileInput: document.getElementById('row-file-input'),
+        tableStats: document.getElementById('table-stats'),
+        monsterTbody: document.getElementById('monster-tbody'),
+        optFlap: document.getElementById('opt-flap'),
+        flapControls: document.getElementById('flap-controls'),
+        optFlapRange: document.getElementById('opt-flap-range'),
+        optFlapCm: document.getElementById('opt-flap-cm'),
+        flapPresets: document.getElementById('flap-presets'),
+        btnFlapSameAsFace: document.getElementById('btn-flap-same-as-face'),
+        optAutoHeight: document.getElementById('opt-auto-height'),
+        optAutoTrim: document.getElementById('opt-auto-trim'),
+        optImageScale: document.getElementById('opt-image-scale'),
+        optImageScaleVal: document.getElementById('opt-image-scale-val'),
+        btnResetImageScale: document.getElementById('btn-reset-image-scale'),
+        optPackOptimize: document.getElementById('opt-pack-optimize'),
+        optBadge: document.getElementById('opt-badge'),
+        optLabel: document.getElementById('opt-label'),
+        bgSwatches: document.getElementById('bg-swatches'),
+        optBgColor: document.getElementById('opt-bg-color'),
+        btnPrint: document.getElementById('btn-print'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        btnImportJson: document.getElementById('btn-import-json'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        jsonFileInput: document.getElementById('json-file-input'),
+        summaryTotal: document.getElementById('summary-total'),
+        summaryPages: document.getElementById('summary-pages'),
+        summaryOrientation: document.getElementById('summary-orientation'),
+        summaryAutoNote: document.getElementById('summary-auto-note'),
+        summaryMissing: document.getElementById('summary-missing'),
+        summaryOversize: document.getElementById('summary-oversize'),
+        previewZoom: document.getElementById('preview-zoom'),
+        previewScroll: document.getElementById('preview-scroll'),
+        sheetsContainer: document.getElementById('sheets-container'),
+        dynamicPageStyle: document.getElementById('dynamic-page-style'),
+        sheetDialog: document.getElementById('sheet-import-dialog'),
+        btnCloseSheetDialog: document.getElementById('btn-close-sheet-dialog'),
+        btnCopyAiPrompt: document.getElementById('btn-copy-ai-prompt'),
+        btnCancelSheet: document.getElementById('btn-cancel-sheet'),
+        btnConfirmSheet: document.getElementById('btn-confirm-sheet'),
+        btnSelectCsv: document.getElementById('btn-select-csv'),
+        btnDownloadTemplate: document.getElementById('btn-download-template'),
+        csvFileInput: document.getElementById('csv-file-input'),
+        sheetPasteInput: document.getElementById('sheet-paste-input'),
+        parsePreviewStatus: document.getElementById('parse-preview-status'),
+        parsePreviewTable: document.getElementById('parse-preview-table'),
+        parsePreviewTbody: document.getElementById('parse-preview-tbody'),
+        clearDialog: document.getElementById('clear-confirm-dialog'),
+        toast: document.getElementById('toast')
+      };
+
+      /**
+       * 一意の行IDを生成する
+       * @returns {string}
+       */
+      function createId() {
+        return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      /**
+       * 画面右下にトースト通知を表示する
+       * @param {string} message
+       */
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      /**
+       * 新規モンスターアイテムオブジェクトを生成する
+       * @param {Partial<typeof state.items[0]>} overrides
+       */
+      function createMonsterItem(overrides = {}) {
+        return {
+          id: createId(),
+          name: '新規キャラクター',
+          sizePreset: 'medium',
+          customWidth: 2.54,
+          customHeight: 5.08,
+          customUnit: 'cm',
+          quantity: 1,
+          imageDataUrl: null,
+          ...overrides
+        };
+      }
+
+      /**
+       * アイテムの基本片面高さ（mm）を返す
+       * @param {typeof state.items[0]} item
+       * @returns {number}
+       */
+      function getBaseFaceHeightMm(item) {
+        if (item.sizePreset === 'custom') {
+          const factor = item.customUnit === 'in' ? MM_PER_INCH : 10;
+          return Math.max(5, Number(item.customHeight) || 5.08) * factor;
+        }
+        if (SIZE_PRESETS[item.sizePreset]) {
+          return SIZE_PRESETS[item.sizePreset].heightMm;
+        }
+        return SIZE_PRESETS.medium.heightMm;
+      }
+
+      /**
+       * 登録アイテムの片面高さに応じたフラップ最大幅（cm）を返す
+       * @returns {number}
+       */
+      function getMaxFlapCm() {
+        if (state.items.length === 0) return 5.08;
+        let maxMm = 0;
+        for (const item of state.items) {
+          maxMm = Math.max(maxMm, getBaseFaceHeightMm(item));
+        }
+        return Math.max(2.54, Math.min(12.0, Math.round((maxMm / 10) * 100) / 100));
+      }
+
+      /**
+       * フラップ幅UIの上限値と「コマ同寸」プリセットを同期する
+       */
+      function syncFlapBoundsUI() {
+        const maxCm = getMaxFlapCm();
+        els.optFlapRange.max = String(maxCm);
+        els.optFlapCm.max = String(maxCm);
+        els.btnFlapSameAsFace.dataset.cm = String(maxCm);
+        els.btnFlapSameAsFace.textContent = `${maxCm.toFixed(2).replace(/\.00$/, '')}cm コマ同寸`;
+
+        if (state.options.flapHeightMm / 10 > maxCm) {
+          state.options.flapHeightMm = Math.round(maxCm * 100) / 10;
+        }
+        const actualCm = state.options.flapHeightMm / 10;
+        els.optFlapRange.value = String(actualCm);
+        els.optFlapCm.value = actualCm.toFixed(2);
+        for (const btn of els.flapPresets.querySelectorAll('.chip-btn')) {
+          const targetCm = parseFloat(btn.dataset.cm);
+          btn.classList.toggle('is-active', Math.abs(targetCm - actualCm) < 0.02);
+        }
+      }
+
+      /**
+       * 透過または単色余白を自動トリミングしたDataURLをキャッシュへ生成する
+       * @param {string} dataUrl
+       */
+      function ensureTrimmedImage(dataUrl) {
+        if (!dataUrl || trimmedImageCache.has(dataUrl) || pendingTrimSet.has(dataUrl)) return;
+        pendingTrimSet.add(dataUrl);
+
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const w = img.naturalWidth;
+            const h = img.naturalHeight;
+            if (!w || !h) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0);
+            const { data } = ctx.getImageData(0, 0, w, h);
+
+            const corners = [
+              0,
+              (w - 1) * 4,
+              ((h - 1) * w) * 4,
+              ((h - 1) * w + (w - 1)) * 4
+            ];
+            const cornerAlphas = corners.map((idx) => data[idx + 3]);
+            const isTransparentBg = cornerAlphas.every((a) => a < 16);
+
+            let bgR = 255;
+            let bgG = 255;
+            let bgB = 255;
+            let isSolidBg = false;
+
+            if (!isTransparentBg && cornerAlphas.every((a) => a >= 240)) {
+              const rs = corners.map((idx) => data[idx]);
+              const gs = corners.map((idx) => data[idx + 1]);
+              const bs = corners.map((idx) => data[idx + 2]);
+              const diff =
+                Math.max(...rs) - Math.min(...rs) +
+                Math.max(...gs) - Math.min(...gs) +
+                Math.max(...bs) - Math.min(...bs);
+              if (diff <= 54) {
+                isSolidBg = true;
+                bgR = Math.round(rs.reduce((a, b) => a + b, 0) / 4);
+                bgG = Math.round(gs.reduce((a, b) => a + b, 0) / 4);
+                bgB = Math.round(bs.reduce((a, b) => a + b, 0) / 4);
+              }
+            }
+
+            if (!isTransparentBg && !isSolidBg) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+
+            const isBgPixel = (idx) => {
+              const a = data[idx + 3];
+              if (isTransparentBg) return a < 16;
+              if (a < 16) return true;
+              return (
+                Math.abs(data[idx] - bgR) <= 18 &&
+                Math.abs(data[idx + 1] - bgG) <= 18 &&
+                Math.abs(data[idx + 2] - bgB) <= 18
+              );
+            };
+
+            let minX = w;
+            let minY = h;
+            let maxX = -1;
+            let maxY = -1;
+
+            for (let y = 0; y < h; y++) {
+              const rowOffset = y * w;
+              for (let x = 0; x < w; x++) {
+                const idx = (rowOffset + x) * 4;
+                if (!isBgPixel(idx)) {
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                }
+              }
+            }
+
+            if (maxX < minX || maxY < minY) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+
+            minX = Math.max(0, minX - 1);
+            minY = Math.max(0, minY - 1);
+            maxX = Math.min(w - 1, maxX + 1);
+            maxY = Math.min(h - 1, maxY + 1);
+
+            const trimW = maxX - minX + 1;
+            const trimH = maxY - minY + 1;
+            if (trimW >= w - 2 && trimH >= h - 2) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = trimW;
+            outCanvas.height = trimH;
+            const outCtx = outCanvas.getContext('2d');
+            if (!outCtx) {
+              trimmedImageCache.set(dataUrl, dataUrl);
+              return;
+            }
+            outCtx.drawImage(canvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+            trimmedImageCache.set(dataUrl, outCanvas.toDataURL('image/png'));
+          } catch {
+            trimmedImageCache.set(dataUrl, dataUrl);
+          } finally {
+            pendingTrimSet.delete(dataUrl);
+            if (state.options.autoTrim) {
+              renderPreview();
+            }
+          }
+        };
+        img.onerror = () => {
+          pendingTrimSet.delete(dataUrl);
+          trimmedImageCache.set(dataUrl, dataUrl);
+        };
+        img.src = dataUrl;
+      }
+
+      /**
+       * アイテムの実寸（mm）を計算して返す（横幅は1インチ＝2.54cm基準を維持し、必要に応じて片面高さを自動調整）
+       * @param {typeof state.items[0]} item
+       * @param {'portrait'|'landscape'} effectiveOrientation
+       * @returns {{widthMm: number, faceHeightMm: number, baseFaceHeightMm: number, flapMm: number, totalHeightMm: number, adjusted: boolean}}
+       */
+      function getItemDimensionsMm(item, effectiveOrientation = 'portrait') {
+        let widthMm = SIZE_PRESETS.medium.widthMm;
+        const baseFaceHeightMm = getBaseFaceHeightMm(item);
+
+        if (item.sizePreset === 'custom') {
+          const factor = item.customUnit === 'in' ? MM_PER_INCH : 10;
+          widthMm = Math.max(5, Number(item.customWidth) || 2.54) * factor;
+        } else if (SIZE_PRESETS[item.sizePreset]) {
+          widthMm = SIZE_PRESETS[item.sizePreset].widthMm;
+        }
+
+        const availH = effectiveOrientation === 'landscape' ? 190 : 277;
+        const rawFlapMm = state.options.flapEnabled ? state.options.flapHeightMm : 0;
+        const flapMm = Math.min(rawFlapMm, baseFaceHeightMm);
+        let faceHeightMm = baseFaceHeightMm;
+        let adjusted = false;
+
+        if (state.options.autoHeight) {
+          const MIN_FACE_MM = 25;
+          const isMedOrLarge = item.sizePreset === 'medium' || item.sizePreset === 'large';
+
+          if (effectiveOrientation === 'portrait' && isMedOrLarge) {
+            const twoRowMax = (availH / 2 - flapMm * 2) / 2;
+            if (twoRowMax >= MIN_FACE_MM) {
+              if (faceHeightMm > twoRowMax) {
+                faceHeightMm = twoRowMax;
+                adjusted = true;
+              }
+            } else {
+              const oneRowMax = Math.max(MIN_FACE_MM, (availH - flapMm * 2) / 2);
+              if (faceHeightMm > oneRowMax) {
+                faceHeightMm = oneRowMax;
+                adjusted = true;
+              }
+            }
+          } else {
+            const oneRowMax = Math.max(MIN_FACE_MM, (availH - flapMm * 2) / 2);
+            if (faceHeightMm > oneRowMax) {
+              faceHeightMm = oneRowMax;
+              adjusted = true;
+            }
+          }
+        }
+
+        const totalHeightMm = faceHeightMm * 2 + flapMm * 2;
+        return { widthMm, faceHeightMm, baseFaceHeightMm, flapMm, totalHeightMm, adjusted };
+      }
+
+      /**
+       * 16進数カラーコードの明度を判定し、コマの線色・文字色テーマを返す
+       * @param {string} hex
+       * @returns {{isDark: boolean, cut: string, mountain: string, valley: string, label: string, inlineLabelBg: string, badgeBg: string, badgeFg: string}}
+       */
+      function getContrastPalette(hex) {
+        const clean = (hex || '#ffffff').replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) || 255;
+        const g = parseInt(clean.slice(2, 4), 16) || 255;
+        const b = parseInt(clean.slice(4, 6), 16) || 255;
+        const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+        const isDark = luminance < 128;
+
+        if (isDark) {
+          return {
+            isDark: true,
+            cut: '#b0b0b0',
+            mountain: '#cccccc',
+            valley: '#bbbbbb',
+            label: '#f8fafc',
+            inlineLabelBg: 'rgba(15, 23, 42, 0.82)',
+            badgeBg: 'rgba(248, 250, 252, 0.92)',
+            badgeFg: '#0f172a'
+          };
+        }
+        return {
+          isDark: false,
+          cut: '#888888',
+          mountain: '#999999',
+          valley: '#999999',
+          label: '#1e293b',
+          inlineLabelBg: 'rgba(255, 255, 255, 0.85)',
+          badgeBg: 'rgba(15, 23, 42, 0.86)',
+          badgeFg: '#ffffff'
+        };
+      }
+
+      /**
+       * FileオブジェクトをDataURLとして読み込む
+       * @param {File|Blob} file
+       * @returns {Promise<string>}
+       */
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+       * ファイル名から拡張子を除去して整形する
+       * @param {string} filename
+       * @returns {string}
+       */
+      function stripExtension(filename) {
+        return filename.replace(/\.[^/.]+$/, '').trim() || '名称未設定';
+      }
+
+      /**
+       * 画像ファイル群を一括処理し、同名かつ画像未設定の行があれば自動紐づけ、なければ新規行追加する
+       * @param {FileList|File[]} fileList
+       */
+      async function handleBulkImages(fileList) {
+        const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+        if (files.length === 0) {
+          showToast('PNG / JPEG / WebP 形式の画像を選択してください');
+          return;
+        }
+
+        let matchedCount = 0;
+        let addedCount = 0;
+
+        for (const file of files) {
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            const baseName = stripExtension(file.name);
+            const targetKey = baseName.toLowerCase();
+
+            // 同名かつ画像未設定の既存行を探す
+            const targetRow = state.items.find(
+              (item) => !item.imageDataUrl && item.name.trim().toLowerCase() === targetKey
+            );
+
+            if (targetRow) {
+              targetRow.imageDataUrl = dataUrl;
+              matchedCount++;
+            } else {
+              state.items.push(createMonsterItem({
+                name: baseName,
+                imageDataUrl: dataUrl
+              }));
+              addedCount++;
+            }
+          } catch {
+            showToast(`${file.name} の読み込みに失敗しました`);
+          }
+        }
+
+        renderAll();
+        if (matchedCount > 0 && addedCount > 0) {
+          showToast(`既存リスト ${matchedCount}件に画像を紐づけ、${addedCount}件を新規追加しました`);
+        } else if (matchedCount > 0) {
+          showToast(`既存リスト ${matchedCount}件に画像を自動紐づけしました`);
+        } else {
+          showToast(`${addedCount}件の画像を追加しました`);
+        }
+      }
+
+      /**
+       * 特定の行へ画像を設定する
+       * @param {string} rowId
+       * @param {File|Blob} file
+       */
+      async function setRowImage(rowId, file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('画像ファイル（PNG / JPEG / WebP）を指定してください');
+          return;
+        }
+        const item = state.items.find((i) => i.id === rowId);
+        if (!item) return;
+
+        try {
+          item.imageDataUrl = await readFileAsDataUrl(file);
+          renderAll();
+          showToast(`「${item.name}」に画像を設定しました`);
+        } catch {
+          showToast('画像の読み込みに失敗しました');
+        }
+      }
+
+      /**
+       * テーブル上部のステータス表示のみを更新する
+       */
+      function updateTableMeta() {
+        const total = state.items.length;
+        const withImg = state.items.filter((i) => Boolean(i.imageDataUrl)).length;
+        els.tableStats.textContent = `登録: ${total}種 / 画像設定済: ${withImg}/${total}件`;
+      }
+
+      /**
+       * モンスター一覧テーブルを描画する
+       */
+      function renderTable() {
+        const tbody = els.monsterTbody;
+        tbody.innerHTML = '';
+        updateTableMeta();
+
+        if (state.items.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'empty-row';
+          td.textContent = 'リストが空です。「シート読込」「＋ 行を追加」または画像ドロップで追加してください。';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+          return;
+        }
+
+        for (const item of state.items) {
+          const tr = document.createElement('tr');
+          tr.dataset.id = item.id;
+          if (state.selectedRowId === item.id) {
+            tr.classList.add('is-selected');
+          }
+
+          tr.addEventListener('click', () => {
+            if (state.selectedRowId !== item.id) {
+              state.selectedRowId = item.id;
+              for (const row of tbody.querySelectorAll('tr[data-id]')) {
+                row.classList.toggle('is-selected', row.dataset.id === item.id);
+              }
+            }
+          });
+
+          // 1. 画像セル
+          const tdImg = document.createElement('td');
+          tdImg.className = 'col-img';
+          const dropBox = document.createElement('div');
+          dropBox.className = 'cell-drop' + (item.imageDataUrl ? ' has-image' : '');
+          dropBox.title = 'クリックで画像選択 / ドラッグ＆ドロップ対応';
+
+          if (item.imageDataUrl) {
+            const img = document.createElement('img');
+            img.src = item.imageDataUrl;
+            img.alt = item.name;
+            dropBox.appendChild(img);
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'cell-clear-img';
+            clearBtn.textContent = '×';
+            clearBtn.title = '画像をクリア';
+            clearBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              item.imageDataUrl = null;
+              renderAll();
+            });
+            dropBox.appendChild(clearBtn);
+          } else {
+            dropBox.innerHTML = '<span>画像<br>ﾄﾞﾛｯﾌﾟ</span>';
+          }
+
+          dropBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.selectedRowId = item.id;
+            pendingRowImageTargetId = item.id;
+            els.rowFileInput.value = '';
+            els.rowFileInput.click();
+          });
+
+          dropBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.add('is-dragover');
+          });
+          dropBox.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.remove('is-dragover');
+          });
+          dropBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropBox.classList.remove('is-dragover');
+            const file = e.dataTransfer?.files?.[0];
+            if (file) setRowImage(item.id, file);
+          });
+
+          tdImg.appendChild(dropBox);
+
+          // 2. 名前セル
+          const tdName = document.createElement('td');
+          tdName.className = 'col-name';
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'input-name';
+          nameInput.value = item.name;
+          nameInput.setAttribute('aria-label', 'キャラクター名');
+          nameInput.addEventListener('input', () => {
+            item.name = nameInput.value;
+            // フォーカスを維持するためテーブル再描画はせずプレビューのみ更新する
+            renderPreview();
+          });
+          tdName.appendChild(nameInput);
+
+          // 3. サイズセル
+          const tdSize = document.createElement('td');
+          tdSize.className = 'col-size';
+          const sizeSelect = document.createElement('select');
+          sizeSelect.className = 'select-size';
+          sizeSelect.setAttribute('aria-label', 'サイズ区分');
+          const optionsList = [
+            { value: 'medium', text: '中型 1×2in' },
+            { value: 'large', text: '大型 2×2in' },
+            { value: 'huge', text: '超大型 3×3in' },
+            { value: 'custom', text: 'カスタム' }
+          ];
+          for (const opt of optionsList) {
+            const optionEl = document.createElement('option');
+            optionEl.value = opt.value;
+            optionEl.textContent = opt.text;
+            if (item.sizePreset === opt.value) optionEl.selected = true;
+            sizeSelect.appendChild(optionEl);
+          }
+          sizeSelect.addEventListener('change', () => {
+            item.sizePreset = sizeSelect.value;
+            renderAll();
+          });
+          tdSize.appendChild(sizeSelect);
+
+          if (item.sizePreset === 'custom') {
+            const customBox = document.createElement('div');
+            customBox.className = 'custom-size-box';
+
+            const wInput = document.createElement('input');
+            wInput.type = 'number';
+            wInput.step = '0.1';
+            wInput.min = '0.5';
+            wInput.value = String(item.customWidth);
+            wInput.title = '幅';
+            wInput.setAttribute('aria-label', 'カスタム幅');
+            wInput.addEventListener('input', () => {
+              item.customWidth = parseFloat(wInput.value) || 2.54;
+              renderPreview();
+            });
+
+            const hInput = document.createElement('input');
+            hInput.type = 'number';
+            hInput.step = '0.1';
+            hInput.min = '0.5';
+            hInput.value = String(item.customHeight);
+            hInput.title = '片面高さ';
+            hInput.setAttribute('aria-label', 'カスタム片面高さ');
+            hInput.addEventListener('input', () => {
+              item.customHeight = parseFloat(hInput.value) || 5.08;
+              renderPreview();
+            });
+
+            const unitSelect = document.createElement('select');
+            unitSelect.setAttribute('aria-label', 'カスタム単位');
+            unitSelect.innerHTML = '<option value="cm">cm</option><option value="in">inch</option>';
+            unitSelect.value = item.customUnit;
+            unitSelect.addEventListener('change', () => {
+              item.customUnit = unitSelect.value;
+              renderPreview();
+            });
+
+            customBox.appendChild(wInput);
+            customBox.appendChild(hInput);
+            customBox.appendChild(unitSelect);
+            tdSize.appendChild(customBox);
+          }
+
+          // 4. 数量セル
+          const tdQty = document.createElement('td');
+          tdQty.className = 'col-qty';
+          const qtyWrap = document.createElement('div');
+          qtyWrap.className = 'qty-control';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.textContent = '−';
+          btnMinus.setAttribute('aria-label', '数量を減らす');
+
+          const qtyInput = document.createElement('input');
+          qtyInput.type = 'number';
+          qtyInput.min = '1';
+          qtyInput.max = '30';
+          qtyInput.value = String(item.quantity);
+          qtyInput.setAttribute('aria-label', '数量');
+
+          const btnPlus = document.createElement('button');
+          btnPlus.type = 'button';
+          btnPlus.textContent = '＋';
+          btnPlus.setAttribute('aria-label', '数量を増やす');
+
+          const updateQty = (nextVal) => {
+            const clamped = Math.max(1, Math.min(30, Math.round(nextVal) || 1));
+            item.quantity = clamped;
+            qtyInput.value = String(clamped);
+            renderPreview();
+          };
+
+          btnMinus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateQty(item.quantity - 1);
+          });
+          btnPlus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateQty(item.quantity + 1);
+          });
+          qtyInput.addEventListener('change', () => updateQty(parseInt(qtyInput.value, 10)));
+
+          qtyWrap.appendChild(btnMinus);
+          qtyWrap.appendChild(qtyInput);
+          qtyWrap.appendChild(btnPlus);
+          tdQty.appendChild(qtyWrap);
+
+          // 5. 操作セル
+          const tdOps = document.createElement('td');
+          tdOps.className = 'col-ops';
+          const opsGroup = document.createElement('div');
+          opsGroup.className = 'ops-group';
+
+          const btnDup = document.createElement('button');
+          btnDup.type = 'button';
+          btnDup.className = 'btn-icon';
+          btnDup.textContent = '複';
+          btnDup.title = '行を複製';
+          btnDup.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = state.items.findIndex((i) => i.id === item.id);
+            const copy = { ...item, id: createId() };
+            state.items.splice(idx + 1, 0, copy);
+            renderAll();
+          });
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-icon btn-danger';
+          btnDel.textContent = '×';
+          btnDel.title = '行を削除';
+          btnDel.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.items = state.items.filter((i) => i.id !== item.id);
+            if (state.selectedRowId === item.id) state.selectedRowId = null;
+            renderAll();
+          });
+
+          opsGroup.appendChild(btnDup);
+          opsGroup.appendChild(btnDel);
+          tdOps.appendChild(opsGroup);
+
+          tr.appendChild(tdImg);
+          tr.appendChild(tdName);
+          tr.appendChild(tdSize);
+          tr.appendChild(tdQty);
+          tr.appendChild(tdOps);
+          tbody.appendChild(tr);
+        }
+      }
+
+      /**
+       * 現在のプレビュー倍率（数値）を算出し、CSS変数へ反映する
+       * @param {'portrait'|'landscape'} effectiveOrientation
+       */
+      function applyPreviewScale(effectiveOrientation = currentEffectiveOrientation) {
+        const isLandscape = effectiveOrientation === 'landscape';
+        const sheetWmm = isLandscape ? 297 : 210;
+        const sheetHmm = isLandscape ? 210 : 297;
+        let scale = 0.75;
+
+        if (state.options.zoom === 'auto') {
+          const pxPerMm = 96 / MM_PER_INCH;
+          const availablePx = Math.max(320, els.previewScroll.clientWidth - 56);
+          scale = Math.min(1, availablePx / (sheetWmm * pxPerMm));
+        } else {
+          scale = parseFloat(state.options.zoom) || 0.75;
+        }
+
+        document.documentElement.style.setProperty('--preview-scale', scale.toFixed(4));
+
+        for (const wrapper of els.sheetsContainer.querySelectorAll('.a4-sheet-wrapper')) {
+          wrapper.style.width = `${(sheetWmm * scale).toFixed(2)}mm`;
+          wrapper.style.height = `${(sheetHmm * scale).toFixed(2)}mm`;
+        }
+      }
+
+      /**
+       * 指定した用紙向きでコマをA4印字領域にパッキングする
+       * @param {'portrait'|'landscape'} effectiveOrientation
+       * @returns {{
+       *   orientation: 'portrait'|'landscape',
+       *   pages: Array<Array<{items: Array<any>, heightMm: number}>>,
+       *   totalCount: number,
+       *   hasOversize: boolean,
+       *   totalShrinkMm: number,
+       *   adjustedNotes: string[]
+       * }}
+       */
+      function paginateForOrientation(effectiveOrientation) {
+        const isLandscape = effectiveOrientation === 'landscape';
+        const availW = isLandscape ? 277 : 190;
+        const availH = isLandscape ? 190 : 277;
+        const gap = 0;
+        const eps = 0.05;
+
+        const tokens = [];
+        let hasOversize = false;
+        let totalShrinkMm = 0;
+        const adjustedMap = new Map();
+
+        for (const item of state.items) {
+          const dims = getItemDimensionsMm(item, effectiveOrientation);
+          if (dims.widthMm > availW + eps || dims.totalHeightMm > availH + eps) {
+            hasOversize = true;
+          }
+          totalShrinkMm += Math.max(0, dims.baseFaceHeightMm - dims.faceHeightMm) * item.quantity;
+          if (dims.adjusted) {
+            const key = (item.sizePreset === 'medium' || item.sizePreset === 'large')
+              ? '中型・大型'
+              : (item.sizePreset === 'huge' ? '超大型' : 'カスタム');
+            adjustedMap.set(key, `${(dims.faceHeightMm / 10).toFixed(2)}cm`);
+          }
+          const showBadge = state.options.badgeEnabled && item.quantity >= 2;
+          for (let n = 1; n <= item.quantity; n++) {
+            tokens.push({
+              item,
+              dims,
+              badgeNumber: showBadge ? n : null
+            });
+          }
+        }
+
+        const adjustedNotes = Array.from(adjustedMap.entries()).map(([k, v]) => `${k} 片面 ${v}`);
+
+        let pages = [];
+
+        if (state.options.packOptimize) {
+          // 最適化モード: 同じ高さグループ内で幅の広い順(FFD)に詰め、行も高さ順にページへ詰める
+          const byHeight = new Map();
+          for (const token of tokens) {
+            const key = token.dims.totalHeightMm.toFixed(2);
+            if (!byHeight.has(key)) byHeight.set(key, []);
+            byHeight.get(key).push(token);
+          }
+
+          const allRows = [];
+          for (const [, grp] of byHeight) {
+            // 同幅の場合は元の登録順を維持する安定ソート
+            grp.sort((a, b) => b.dims.widthMm - a.dims.widthMm);
+            const grpRows = [];
+            for (const token of grp) {
+              const w = token.dims.widthMm;
+              let placed = false;
+              for (const row of grpRows) {
+                if (row.widthMm + gap + w <= availW + eps) {
+                  row.widthMm += gap + w;
+                  row.items.push(token);
+                  placed = true;
+                  break;
+                }
+              }
+              if (!placed) {
+                grpRows.push({ items: [token], widthMm: w, heightMm: token.dims.totalHeightMm });
+              }
+            }
+            allRows.push(...grpRows);
+          }
+
+          allRows.sort((a, b) => b.heightMm - a.heightMm);
+          const pageObjs = [];
+          for (const row of allRows) {
+            let placed = false;
+            for (const p of pageObjs) {
+              const addH = (p.rows.length > 0 ? gap : 0) + row.heightMm;
+              if (p.usedH + addH <= availH + eps) {
+                p.usedH += addH;
+                p.rows.push(row);
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) {
+              pageObjs.push({ usedH: row.heightMm, rows: [row] });
+            }
+          }
+          pages = pageObjs.map((p) => p.rows);
+        } else {
+          // 登録順維持モード（改ページ判定修正版）
+          let currentPageRows = [];
+          let pageBaseH = 0;
+
+          let currentRowItems = [];
+          let currentRowW = 0;
+          let currentRowH = 0;
+
+          const commitRow = () => {
+            if (currentRowItems.length === 0) return;
+            const addH = (currentPageRows.length > 0 ? gap : 0) + currentRowH;
+            if (currentPageRows.length > 0 && pageBaseH + addH > availH + eps) {
+              pages.push(currentPageRows);
+              currentPageRows = [];
+              pageBaseH = 0;
+            }
+            pageBaseH += (currentPageRows.length > 0 ? gap : 0) + currentRowH;
+            currentPageRows.push({ items: currentRowItems, heightMm: currentRowH });
+            currentRowItems = [];
+            currentRowW = 0;
+            currentRowH = 0;
+          };
+
+          for (const token of tokens) {
+            const w = token.dims.widthMm;
+            const h = token.dims.totalHeightMm;
+
+            // 新規行開始時点で現在ページに縦が収まらない場合は先に改ページする
+            if (currentRowItems.length === 0 && currentPageRows.length > 0 && pageBaseH + gap + h > availH + eps) {
+              pages.push(currentPageRows);
+              currentPageRows = [];
+              pageBaseH = 0;
+            }
+
+            const nextRowW = currentRowItems.length === 0 ? w : currentRowW + gap + w;
+            const nextRowH = Math.max(currentRowH, h);
+            const nextPageHIfAdded = pageBaseH + (currentPageRows.length > 0 ? gap : 0) + nextRowH;
+
+            const overflowsWidth = currentRowItems.length > 0 && nextRowW > availW + eps;
+            const overflowsHeightWithRow = currentRowItems.length > 0 && currentPageRows.length > 0 && nextPageHIfAdded > availH + eps;
+
+            if (overflowsWidth || overflowsHeightWithRow) {
+              commitRow();
+              if (currentPageRows.length > 0 && pageBaseH + gap + h > availH + eps) {
+                pages.push(currentPageRows);
+                currentPageRows = [];
+                pageBaseH = 0;
+              }
+            }
+
+            currentRowW = currentRowItems.length === 0 ? w : currentRowW + gap + w;
+            currentRowH = Math.max(currentRowH, h);
+            currentRowItems.push(token);
+          }
+
+          commitRow();
+          if (currentPageRows.length > 0) {
+            pages.push(currentPageRows);
+          }
+        }
+
+        return {
+          orientation: effectiveOrientation,
+          pages,
+          totalCount: tokens.length,
+          hasOversize,
+          totalShrinkMm,
+          adjustedNotes
+        };
+      }
+
+      /**
+       * 用紙向き設定（自動 / 縦 / 横）に応じて最適なレイアウト結果を返す
+       */
+      function resolveBestLayout() {
+        if (state.options.orientation === 'portrait' || state.options.orientation === 'landscape') {
+          return paginateForOrientation(state.options.orientation);
+        }
+
+        const portrait = paginateForOrientation('portrait');
+        if (portrait.totalCount === 0) return portrait;
+
+        const landscape = paginateForOrientation('landscape');
+
+        // 1. はみ出しがない方を優先
+        if (portrait.hasOversize !== landscape.hasOversize) {
+          return portrait.hasOversize ? landscape : portrait;
+        }
+        // 2. 必要枚数が少ない方を優先
+        if (portrait.pages.length !== landscape.pages.length) {
+          return landscape.pages.length < portrait.pages.length ? landscape : portrait;
+        }
+        // 3. 元の片面高さからの縮小量が少ない方を優先
+        if (Math.abs(portrait.totalShrinkMm - landscape.totalShrinkMm) >= 0.1) {
+          return landscape.totalShrinkMm < portrait.totalShrinkMm ? landscape : portrait;
+        }
+        // 4. 同点ならA4縦
+        return portrait;
+      }
+
+      /**
+       * 1つのコマDOM要素を構築する
+       * @param {{item: typeof state.items[0], dims: ReturnType<typeof getItemDimensionsMm>, badgeNumber: number|null}} token
+       * @param {ReturnType<typeof getContrastPalette>} palette
+       * @returns {HTMLElement}
+       */
+      function buildStandeeElement(token, palette) {
+        const { item, dims, badgeNumber } = token;
+        const standee = document.createElement('div');
+        standee.className = 'standee';
+        standee.style.setProperty('--w-mm', `${dims.widthMm.toFixed(2)}mm`);
+        standee.style.setProperty('--total-h-mm', `${dims.totalHeightMm.toFixed(2)}mm`);
+        standee.style.setProperty('--flap-mm', `${dims.flapMm.toFixed(2)}mm`);
+        standee.style.setProperty('--card-bg', state.options.bgColor);
+        standee.style.setProperty('--cut-color', palette.cut);
+        standee.style.setProperty('--mountain-color', palette.mountain);
+        standee.style.setProperty('--valley-color', palette.valley);
+        standee.style.setProperty('--label-color', palette.label);
+        standee.style.setProperty('--inline-label-bg', palette.inlineLabelBg);
+        standee.style.setProperty('--badge-bg', palette.badgeBg);
+        standee.style.setProperty('--badge-fg', palette.badgeFg);
+        standee.style.setProperty('--art-scale', String((state.options.imageScale || 100) / 100));
+
+        const buildFace = (isBack) => {
+          const face = document.createElement('div');
+          face.className = 'face ' + (isBack ? 'face-back' : 'face-front');
+
+          const inner = document.createElement('div');
+          inner.className = 'face-inner';
+
+          if (item.imageDataUrl) {
+            const img = document.createElement('img');
+            img.className = 'face-art' +
+              (state.options.imageFit === 'cover' ? ' is-cover' : '') +
+              (state.options.imageAlign === 'center' ? ' is-align-center' : '');
+            let artSrc = item.imageDataUrl;
+            if (state.options.autoTrim) {
+              if (trimmedImageCache.has(item.imageDataUrl)) {
+                artSrc = trimmedImageCache.get(item.imageDataUrl);
+              } else {
+                ensureTrimmedImage(item.imageDataUrl);
+              }
+            }
+            img.src = artSrc;
+            img.alt = item.name;
+            inner.appendChild(img);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'placeholder-art';
+            const phName = document.createElement('div');
+            phName.className = 'placeholder-name';
+            phName.textContent = item.name || '名称未設定';
+            const phHint = document.createElement('div');
+            phHint.className = 'placeholder-hint';
+            phHint.textContent = '画像未設定';
+            ph.appendChild(phName);
+            ph.appendChild(phHint);
+            inner.appendChild(ph);
+          }
+
+          if (badgeNumber !== null) {
+            const badge = document.createElement('span');
+            badge.className = 'num-badge';
+            badge.textContent = String(badgeNumber);
+            inner.appendChild(badge);
+          }
+
+          // フラップOFF時かつ名前表示ON時はパネル内に小さく表示
+          if (!state.options.flapEnabled && state.options.labelEnabled && item.name.trim()) {
+            const lbl = document.createElement('span');
+            lbl.className = 'inline-label';
+            lbl.textContent = item.name;
+            inner.appendChild(lbl);
+          }
+
+          face.appendChild(inner);
+          return face;
+        };
+
+        const buildFlap = (isTop) => {
+          const flap = document.createElement('div');
+          flap.className = 'flap ' + (isTop ? 'flap-top' : 'flap-bottom');
+          const inner = document.createElement('div');
+          inner.className = 'flap-inner';
+          if (state.options.labelEnabled) {
+            inner.textContent = item.name || '';
+          }
+          flap.appendChild(inner);
+          return flap;
+        };
+
+        if (state.options.flapEnabled) {
+          standee.appendChild(buildFlap(true));
+        }
+        standee.appendChild(buildFace(true));
+        standee.appendChild(buildFace(false));
+        if (state.options.flapEnabled) {
+          standee.appendChild(buildFlap(false));
+        }
+
+        return standee;
+      }
+
+      /**
+       * 右ペインのA4プレビュー全体を再描画する
+       */
+      function renderPreview() {
+        syncFlapBoundsUI();
+        const layout = resolveBestLayout();
+        currentEffectiveOrientation = layout.orientation;
+        updatePageOrientationStyle(currentEffectiveOrientation);
+
+        const { pages, totalCount, hasOversize, adjustedNotes } = layout;
+        const missingCount = state.items.filter((i) => !i.imageDataUrl).length;
+        const isLandscape = currentEffectiveOrientation === 'landscape';
+
+        els.summaryTotal.textContent = `合計コマ数：${totalCount}体`;
+        els.summaryPages.textContent = `必要A4用紙：${pages.length}枚`;
+        els.summaryOrientation.textContent = `用紙：A4${isLandscape ? '横' : '縦'}${state.options.orientation === 'auto' ? '（自動）' : ''}`;
+
+        if (adjustedNotes.length > 0) {
+          els.summaryAutoNote.hidden = false;
+          els.summaryAutoNote.textContent = `高さ自動調整：${adjustedNotes.join(' / ')}`;
+        } else {
+          els.summaryAutoNote.hidden = true;
+        }
+
+        if (missingCount > 0) {
+          els.summaryMissing.hidden = false;
+          els.summaryMissing.textContent = `画像未設定：${missingCount}件`;
+        } else {
+          els.summaryMissing.hidden = true;
+        }
+        els.summaryOversize.hidden = !hasOversize;
+
+        const container = els.sheetsContainer;
+        container.innerHTML = '';
+
+        if (pages.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-preview';
+          empty.innerHTML = '<strong>プレビューするコマがありません</strong><br><span style="font-size:12px; opacity:0.85;">左ペインから画像をドロップするか、「シート読込」「＋ 行を追加」からキャラクターを登録してください。</span>';
+          container.appendChild(empty);
+          return;
+        }
+
+        const palette = getContrastPalette(state.options.bgColor);
+
+        pages.forEach((rows, pageIdx) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'a4-sheet-wrapper';
+
+          const pageLabel = document.createElement('div');
+          pageLabel.className = 'sheet-page-label';
+          pageLabel.textContent = `A4 ${isLandscape ? '横' : '縦'} — ${pageIdx + 1} / ${pages.length} ページ`;
+          wrapper.appendChild(pageLabel);
+
+          const sheet = document.createElement('div');
+          sheet.className = 'a4-sheet' + (isLandscape ? ' landscape' : '');
+
+          const rowsEl = document.createElement('div');
+          rowsEl.className = 'sheet-rows';
+
+          for (const row of rows) {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'sheet-row';
+            for (const token of row.items) {
+              rowEl.appendChild(buildStandeeElement(token, palette));
+            }
+            rowsEl.appendChild(rowEl);
+          }
+
+          sheet.appendChild(rowsEl);
+          wrapper.appendChild(sheet);
+          container.appendChild(wrapper);
+        });
+
+        applyPreviewScale(currentEffectiveOrientation);
+      }
+
+      /**
+       * @page の印刷向きを動的に更新する
+       * @param {'portrait'|'landscape'} effectiveOrientation
+       */
+      function updatePageOrientationStyle(effectiveOrientation = currentEffectiveOrientation) {
+        const orient = effectiveOrientation === 'landscape' ? 'landscape' : 'portrait';
+        els.dynamicPageStyle.textContent = `@page { size: A4 ${orient}; margin: 10mm; }`;
+      }
+
+      /**
+       * オプションUIの値を state と同期する
+       */
+      function syncOptionsToUI() {
+        els.optFlap.checked = state.options.flapEnabled;
+        els.flapControls.classList.toggle('is-disabled', !state.options.flapEnabled);
+        syncFlapBoundsUI();
+
+        els.optAutoHeight.checked = state.options.autoHeight;
+        els.optAutoTrim.checked = state.options.autoTrim;
+        els.optImageScale.value = String(state.options.imageScale);
+        els.optImageScaleVal.textContent = `${state.options.imageScale}%`;
+        for (const radio of document.querySelectorAll('input[name="image-fit"]')) {
+          radio.checked = radio.value === state.options.imageFit;
+        }
+        for (const radio of document.querySelectorAll('input[name="image-align"]')) {
+          radio.checked = radio.value === state.options.imageAlign;
+        }
+
+        els.optPackOptimize.checked = state.options.packOptimize;
+        els.optBadge.checked = state.options.badgeEnabled;
+        els.optLabel.checked = state.options.labelEnabled;
+        els.optBgColor.value = state.options.bgColor;
+        els.previewZoom.value = state.options.zoom;
+
+        for (const btn of els.bgSwatches.querySelectorAll('.swatch-btn')) {
+          btn.classList.toggle('is-active', btn.dataset.color.toLowerCase() === state.options.bgColor.toLowerCase());
+        }
+        for (const radio of document.querySelectorAll('input[name="orientation"]')) {
+          radio.checked = radio.value === state.options.orientation;
+        }
+      }
+
+      /**
+       * テーブルとプレビューをまとめて再描画する
+       */
+      function renderAll() {
+        renderTable();
+        renderPreview();
+      }
+
+      // ==========================================
+      // スプレッドシート / CSV パーサー
+      // ==========================================
+
+      /**
+       * RFC 4180 準拠の区切り文字パーサー（TSV / CSV 両対応）
+       * @param {string} text
+       * @param {string} delimiter
+       * @returns {string[][]}
+       */
+      function parseDelimitedText(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field.trim());
+            field = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            row.push(field.trim());
+            if (row.some((c) => c !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+        row.push(field.trim());
+        if (row.some((c) => c !== '')) rows.push(row);
+        return rows;
+      }
+
+      /**
+       * サイズ表記のゆれをプリセットまたはカスタム寸法へ変換する
+       * @param {string} raw
+       */
+      function parseSizeToken(raw) {
+        const s = (raw || '').trim().toLowerCase().replace(/\s+/g, '');
+        if (!s || /^(m|med|medium|中|中型|1|1x1|1×1|1x2|1×2)$/.test(s)) {
+          return { sizePreset: 'medium', customWidth: 2.54, customHeight: 5.08, customUnit: 'cm' };
+        }
+        if (/^(l|large|大|大型|2|2x2|2×2)$/.test(s)) {
+          return { sizePreset: 'large', customWidth: 5.08, customHeight: 5.08, customUnit: 'cm' };
+        }
+        if (/^(h|huge|超大|超大型|3|3x3|3×3)$/.test(s)) {
+          return { sizePreset: 'huge', customWidth: 7.62, customHeight: 7.62, customUnit: 'cm' };
+        }
+        // 例: 4x6cm, 1.5x2in, 4×6
+        const customMatch = s.match(/^(\d+(?:\.\d+)?)[x×*](\d+(?:\.\d+)?)(cm|in)?$/);
+        if (customMatch) {
+          const w = parseFloat(customMatch[1]);
+          const h = parseFloat(customMatch[2]);
+          const unit = customMatch[3] === 'in' ? 'in' : 'cm';
+          return { sizePreset: 'custom', customWidth: w, customHeight: h, customUnit: unit };
+        }
+        return { sizePreset: 'medium', customWidth: 2.54, customHeight: 5.08, customUnit: 'cm' };
+      }
+
+      /**
+       * 貼り付けまたはファイル読込テキストをモンスター行データ配列へ変換する
+       * @param {string} rawText
+       */
+      function parseSheetInput(rawText) {
+        const cleanText = rawText
+          .replace(/^\uFEFF/, '')
+          .split(/\r?\n/)
+          .filter((line) => !/^\s*```/.test(line))
+          .join('\n')
+          .trim();
+        if (!cleanText) return [];
+
+        const firstLine = cleanText.split(/\r?\n/)[0] || '';
+        const delimiter = firstLine.includes('\t') ? '\t' : ',';
+        const rows = parseDelimitedText(cleanText, delimiter);
+        if (rows.length === 0) return [];
+
+        // 1行目がヘッダーかどうか判定
+        let startIndex = 0;
+        const firstRowJoined = rows[0].join(' ').toLowerCase();
+        if (/(名前|名称|キャラ|モンスター|name)/.test(firstRowJoined) && !/\d/.test(rows[0][2] || '')) {
+          startIndex = 1;
+        }
+
+        const results = [];
+        for (let i = startIndex; i < rows.length; i++) {
+          const cols = rows[i];
+          const name = (cols[0] || '').trim();
+          if (!name) continue;
+          const sizeInfo = parseSizeToken(cols[1] || '');
+          const qtyRaw = parseInt(cols[2] || '1', 10);
+          const quantity = Number.isFinite(qtyRaw) ? Math.max(1, Math.min(30, qtyRaw)) : 1;
+
+          results.push({
+            name,
+            ...sizeInfo,
+            quantity
+          });
+        }
+        return results;
+      }
+
+      /**
+       * モーダル内の解析プレビューを更新する
+       */
+      function updateSheetParsePreview() {
+        parsedSheetRows = parseSheetInput(els.sheetPasteInput.value);
+        els.parsePreviewStatus.textContent = `解析プレビュー: ${parsedSheetRows.length}件`;
+        els.btnConfirmSheet.disabled = parsedSheetRows.length === 0;
+
+        if (parsedSheetRows.length === 0) {
+          els.parsePreviewTable.hidden = true;
+          els.parsePreviewTbody.innerHTML = '';
+          return;
+        }
+
+        els.parsePreviewTable.hidden = false;
+        els.parsePreviewTbody.innerHTML = '';
+        const slice = parsedSheetRows.slice(0, 5);
+        for (const r of slice) {
+          const tr = document.createElement('tr');
+          const sizeLabel = r.sizePreset === 'custom'
+            ? `カスタム (${r.customWidth}×${r.customHeight}${r.customUnit})`
+            : SIZE_PRESETS[r.sizePreset].label;
+          tr.innerHTML = `<td></td><td></td><td></td>`;
+          tr.children[0].textContent = r.name;
+          tr.children[1].textContent = sizeLabel;
+          tr.children[2].textContent = `${r.quantity}体`;
+          els.parsePreviewTbody.appendChild(tr);
+        }
+        if (parsedSheetRows.length > 5) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 3;
+          td.style.color = 'var(--text-muted)';
+          td.textContent = `…ほか ${parsedSheetRows.length - 5}件`;
+          tr.appendChild(td);
+          els.parsePreviewTbody.appendChild(tr);
+        }
+      }
+
+      /**
+       * CSV/TSVファイルをUTF-8またはShift-JISでデコードしてテキスト欄へ反映する
+       * @param {File} file
+       */
+      async function loadCsvFile(file) {
+        try {
+          const buf = await file.arrayBuffer();
+          let text;
+          try {
+            text = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+          } catch {
+            text = new TextDecoder('shift_jis').decode(buf);
+          }
+          els.sheetPasteInput.value = text;
+          updateSheetParsePreview();
+          showToast(`${file.name} を読み込みました`);
+        } catch {
+          showToast('CSV / TSV ファイルの読み込みに失敗しました');
+        }
+      }
+
+      // ==========================================
+      // イベントリスナー登録
+      // ==========================================
+
+      // 一括画像ドロップ
+      els.bulkDropzone.addEventListener('click', () => {
+        els.bulkFileInput.value = '';
+        els.bulkFileInput.click();
+      });
+      els.bulkDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          els.bulkFileInput.click();
+        }
+      });
+      els.bulkDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.bulkDropzone.classList.add('is-dragover');
+      });
+      els.bulkDropzone.addEventListener('dragleave', () => {
+        els.bulkDropzone.classList.remove('is-dragover');
+      });
+      els.bulkDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.bulkDropzone.classList.remove('is-dragover');
+        if (e.dataTransfer?.files?.length) {
+          handleBulkImages(e.dataTransfer.files);
+        }
+      });
+      els.bulkFileInput.addEventListener('change', () => {
+        if (els.bulkFileInput.files?.length) {
+          handleBulkImages(els.bulkFileInput.files);
+        }
+      });
+
+      // 行単位の画像ファイル選択
+      els.rowFileInput.addEventListener('change', () => {
+        const file = els.rowFileInput.files?.[0];
+        if (file && pendingRowImageTargetId) {
+          setRowImage(pendingRowImageTargetId, file);
+        }
+        pendingRowImageTargetId = null;
+      });
+
+      // クリップボード画像ペースト（選択中の行へ反映）
+      document.addEventListener('paste', (e) => {
+        if (!state.selectedRowId) return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const clipItem of items) {
+          if (clipItem.type.startsWith('image/')) {
+            const blob = clipItem.getAsFile();
+            if (blob) {
+              e.preventDefault();
+              setRowImage(state.selectedRowId, blob);
+              break;
+            }
+          }
+        }
+      });
+
+      // 行追加
+      els.btnAddRow.addEventListener('click', () => {
+        const newItem = createMonsterItem({ name: `モンスター ${state.items.length + 1}` });
+        state.items.push(newItem);
+        state.selectedRowId = newItem.id;
+        renderAll();
+      });
+
+      // シート読込モーダル
+      els.btnOpenSheetModal.addEventListener('click', () => {
+        updateSheetParsePreview();
+        els.sheetDialog.showModal();
+      });
+      els.btnCloseSheetDialog.addEventListener('click', () => els.sheetDialog.close());
+      let promptCopyTimer = null;
+      els.btnCopyAiPrompt.addEventListener('click', async () => {
+        let copied = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(AI_EXTRACTION_PROMPT);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = AI_EXTRACTION_PROMPT;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          els.sheetDialog.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          ta.remove();
+        }
+        if (copied) {
+          showToast('NotebookLM / Gemini用プロンプトをコピーしました');
+          const defaultLabel = 'NotebookLM / Gemini用プロンプトをコピー';
+          els.btnCopyAiPrompt.textContent = 'コピーしました ✓';
+          clearTimeout(promptCopyTimer);
+          promptCopyTimer = setTimeout(() => {
+            els.btnCopyAiPrompt.textContent = defaultLabel;
+          }, 1800);
+        } else {
+          showToast('クリップボードへのコピーに失敗しました');
+        }
+      });
+      els.btnCancelSheet.addEventListener('click', () => els.sheetDialog.close());
+      els.sheetDialog.addEventListener('close', () => {
+        els.sheetDialog.returnValue = '';
+      });
+      els.sheetPasteInput.addEventListener('input', updateSheetParsePreview);
+      els.btnSelectCsv.addEventListener('click', () => {
+        els.csvFileInput.value = '';
+        els.csvFileInput.click();
+      });
+      els.csvFileInput.addEventListener('change', () => {
+        const file = els.csvFileInput.files?.[0];
+        if (file) loadCsvFile(file);
+      });
+      els.btnDownloadTemplate.addEventListener('click', () => {
+        const bom = '\uFEFF';
+        const csv = bom + '名前,サイズ,数量\r\nゴブリン,中型,6\r\nオーガ,大型,2\r\nヤングドラゴン,超大型,1\r\n';
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'paper_mini_template.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      els.btnConfirmSheet.addEventListener('click', () => {
+        if (parsedSheetRows.length === 0) return;
+        const mode = document.querySelector('input[name="import-mode"]:checked')?.value || 'append';
+        const newItems = parsedSheetRows.map((r) => createMonsterItem(r));
+        if (mode === 'replace') {
+          state.items = newItems;
+        } else {
+          state.items.push(...newItems);
+        }
+        state.selectedRowId = newItems[0]?.id || null;
+        els.sheetDialog.close();
+        renderAll();
+        showToast(`${newItems.length}件のリストを取り込みました`);
+      });
+
+      // 全体オプション
+      const setFlapHeightCm = (cmVal, skipNumberInput = false) => {
+        const maxCm = getMaxFlapCm();
+        const clamped = Math.max(0.5, Math.min(maxCm, Number(cmVal) || 1.0));
+        state.options.flapHeightMm = Math.round(clamped * 100) / 10;
+        const actualCm = state.options.flapHeightMm / 10;
+        els.optFlapRange.value = String(actualCm);
+        if (!skipNumberInput) {
+          els.optFlapCm.value = actualCm.toFixed(2);
+        }
+        for (const btn of els.flapPresets.querySelectorAll('.chip-btn')) {
+          const targetCm = parseFloat(btn.dataset.cm);
+          btn.classList.toggle('is-active', Math.abs(targetCm - actualCm) < 0.02);
+        }
+        renderPreview();
+      };
+
+      els.optFlap.addEventListener('change', () => {
+        state.options.flapEnabled = els.optFlap.checked;
+        els.flapControls.classList.toggle('is-disabled', !state.options.flapEnabled);
+        renderPreview();
+      });
+      els.optFlapRange.addEventListener('input', () => {
+        setFlapHeightCm(parseFloat(els.optFlapRange.value));
+      });
+      els.optFlapCm.addEventListener('input', () => {
+        const v = parseFloat(els.optFlapCm.value);
+        if (Number.isFinite(v)) {
+          setFlapHeightCm(v, true);
+        }
+      });
+      els.optFlapCm.addEventListener('change', () => {
+        setFlapHeightCm(parseFloat(els.optFlapCm.value));
+      });
+      els.flapPresets.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (btn?.dataset.cm) {
+          setFlapHeightCm(parseFloat(btn.dataset.cm));
+        }
+      });
+      els.optAutoHeight.addEventListener('change', () => {
+        state.options.autoHeight = els.optAutoHeight.checked;
+        renderPreview();
+      });
+      els.optAutoTrim.addEventListener('change', () => {
+        state.options.autoTrim = els.optAutoTrim.checked;
+        renderPreview();
+      });
+      for (const radio of document.querySelectorAll('input[name="image-fit"]')) {
+        radio.addEventListener('change', () => {
+          if (radio.checked) {
+            state.options.imageFit = radio.value;
+            renderPreview();
+          }
+        });
+      }
+      for (const radio of document.querySelectorAll('input[name="image-align"]')) {
+        radio.addEventListener('change', () => {
+          if (radio.checked) {
+            state.options.imageAlign = radio.value;
+            renderPreview();
+          }
+        });
+      }
+      const setImageScale = (val) => {
+        const clamped = Math.max(100, Math.min(200, Math.round(Number(val) || 100)));
+        state.options.imageScale = clamped;
+        els.optImageScale.value = String(clamped);
+        els.optImageScaleVal.textContent = `${clamped}%`;
+        renderPreview();
+      };
+      els.optImageScale.addEventListener('input', () => {
+        setImageScale(els.optImageScale.value);
+      });
+      els.btnResetImageScale.addEventListener('click', () => {
+        setImageScale(100);
+      });
+      els.optPackOptimize.addEventListener('change', () => {
+        state.options.packOptimize = els.optPackOptimize.checked;
+        renderPreview();
+      });
+      els.optBadge.addEventListener('change', () => {
+        state.options.badgeEnabled = els.optBadge.checked;
+        renderPreview();
+      });
+      els.optLabel.addEventListener('change', () => {
+        state.options.labelEnabled = els.optLabel.checked;
+        renderPreview();
+      });
+
+      const setBgColor = (color) => {
+        state.options.bgColor = color;
+        syncOptionsToUI();
+        renderPreview();
+      };
+      els.bgSwatches.addEventListener('click', (e) => {
+        const btn = e.target.closest('.swatch-btn');
+        if (btn?.dataset.color) setBgColor(btn.dataset.color);
+      });
+      els.optBgColor.addEventListener('input', () => setBgColor(els.optBgColor.value));
+
+      for (const radio of document.querySelectorAll('input[name="orientation"]')) {
+        radio.addEventListener('change', () => {
+          if (radio.checked) {
+            state.options.orientation = radio.value;
+            renderPreview();
+          }
+        });
+      }
+
+      els.previewZoom.addEventListener('change', () => {
+        state.options.zoom = els.previewZoom.value;
+        applyPreviewScale(currentEffectiveOrientation);
+      });
+
+      // 印刷・JSON保存読込・全クリア
+      els.btnPrint.addEventListener('click', () => {
+        window.print();
+      });
+
+      els.btnExportJson.addEventListener('click', () => {
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          options: state.options,
+          items: state.items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `paper_minis_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('プリセットJSONを保存しました');
+      });
+
+      els.btnImportJson.addEventListener('click', () => {
+        els.jsonFileInput.value = '';
+        els.jsonFileInput.click();
+      });
+      els.jsonFileInput.addEventListener('change', async () => {
+        const file = els.jsonFileInput.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.items)) throw new Error('Invalid format');
+          state.items = data.items.map((raw) => createMonsterItem({
+            name: String(raw.name || '名称未設定'),
+            sizePreset: ['medium', 'large', 'huge', 'custom'].includes(raw.sizePreset) ? raw.sizePreset : 'medium',
+            customWidth: Number(raw.customWidth) || 2.54,
+            customHeight: Number(raw.customHeight) || 5.08,
+            customUnit: raw.customUnit === 'in' ? 'in' : 'cm',
+            quantity: Math.max(1, Math.min(30, parseInt(raw.quantity, 10) || 1)),
+            imageDataUrl: typeof raw.imageDataUrl === 'string' ? raw.imageDataUrl : null
+          }));
+          if (data.options && typeof data.options === 'object') {
+            const allowedKeys = ['flapEnabled', 'flapHeightMm', 'autoHeight', 'autoTrim', 'imageFit', 'imageAlign', 'imageScale', 'packOptimize', 'badgeEnabled', 'labelEnabled', 'bgColor', 'orientation', 'zoom'];
+            for (const key of allowedKeys) {
+              if (key in data.options) {
+                state.options[key] = data.options[key];
+              }
+            }
+            const maxFlapMm = getMaxFlapCm() * 10;
+            state.options.flapHeightMm = Math.max(5, Math.min(maxFlapMm, Number(state.options.flapHeightMm) || 10));
+            state.options.autoTrim = Boolean(state.options.autoTrim);
+            if (!['contain', 'cover'].includes(state.options.imageFit)) {
+              state.options.imageFit = 'contain';
+            }
+            if (!['bottom', 'center'].includes(state.options.imageAlign)) {
+              state.options.imageAlign = 'bottom';
+            }
+            state.options.imageScale = Math.max(100, Math.min(200, Math.round(Number(state.options.imageScale) || 100)));
+            if (!['auto', 'portrait', 'landscape'].includes(state.options.orientation)) {
+              state.options.orientation = 'auto';
+            }
+          }
+          state.selectedRowId = state.items[0]?.id || null;
+          syncOptionsToUI();
+          renderAll();
+          showToast(`プリセットを読み込みました（${state.items.length}件）`);
+        } catch {
+          showToast('JSONファイルの形式が正しくありません');
+        }
+      });
+
+      els.btnClearAll.addEventListener('click', () => {
+        if (state.items.length === 0) return;
+        els.clearDialog.showModal();
+      });
+      els.clearDialog.addEventListener('close', () => {
+        if (els.clearDialog.returnValue === 'confirm') {
+          state.items = [];
+          state.selectedRowId = null;
+          renderAll();
+          showToast('リストをすべてクリアしました');
+        }
+        els.clearDialog.returnValue = '';
+      });
+
+      // ペイン境界リサイズ
+      let isResizing = false;
+      els.resizer.addEventListener('pointerdown', (e) => {
+        isResizing = true;
+        els.resizer.classList.add('is-dragging');
+        els.resizer.setPointerCapture(e.pointerId);
+      });
+      els.resizer.addEventListener('pointermove', (e) => {
+        if (!isResizing) return;
+        const clamped = Math.max(360, Math.min(720, e.clientX));
+        document.documentElement.style.setProperty('--sidebar-width', `${clamped}px`);
+        if (state.options.zoom === 'auto') applyPreviewScale();
+      });
+      const stopResize = () => {
+        if (!isResizing) return;
+        isResizing = false;
+        els.resizer.classList.remove('is-dragging');
+      };
+      els.resizer.addEventListener('pointerup', stopResize);
+      els.resizer.addEventListener('pointercancel', stopResize);
+
+      window.addEventListener('resize', () => {
+        if (state.options.zoom === 'auto') applyPreviewScale();
+      });
+
+      // 初期描画
+      syncOptionsToUI();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
